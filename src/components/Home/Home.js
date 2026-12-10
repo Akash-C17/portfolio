@@ -1,108 +1,101 @@
 import React from "react";
 import { Container, Row, Col } from "react-bootstrap";
-import homeLogo from "../../Assets/home-main.svg";
-import Particle from "../Particle";
+import Button from "react-bootstrap/Button";
+import { Link } from "react-router-dom";
 import Home2 from "./Home2";
-import Type from "./Type";
-import Techstack from "../About/Techstack";
-import Github from "../About/Github";
-import {
-  AiFillGithub,
-  AiOutlineTwitter,
-  AiFillInstagram,
-} from "react-icons/ai";
-import { FaLinkedinIn } from "react-icons/fa";
+import { AiOutlineArrowRight } from "react-icons/ai";
+import { CgFileDocument } from "react-icons/cg";
 
 function Home() {
   return (
     <section>
       <Container fluid className="home-section" id="home">
-        <Particle />
-        <Container className="home-content">
-          <Row>
-            <Col md={7} className="home-header">
-              <h1 style={{ paddingBottom: 15 }} className="heading">
-                Hi There!{" "}
-                <span className="wave" role="img" aria-labelledby="wave">
-                  👋🏻
-                </span>
-              </h1>
+        <Container>
+          <div className="hero-top-meta">
+            <span>AI &amp; DATA SCIENCE • FULL-STACK DEVELOPER</span>
+            <span className="meta-right">
+              <span style={{ color: "#d4af37" }}>✦</span> OPEN TO COLLABORATION
+            </span>
+          </div>
 
-              <h1 className="heading-name">
-                I'M
-                <strong className="main-name"> SOUMYAJIT BEHERA</strong>
-              </h1>
+          <div className="hero-stage">
+            <div className="hero-watermark" aria-hidden="true">
+              PORTFOLIO
+            </div>
 
-              <div style={{ padding: 50, textAlign: "left" }}>
-                <Type />
-              </div>
-            </Col>
+            <Row className="hero-foreground align-items-center g-5">
+              <Col lg={7} className="text-start">
+                <div className="hero-script-intro">Hello, I’m</div>
+                <h1 className="hero-display-name">AKASH</h1>
+                <div className="hero-role-line">
+                  AI &amp; DATA SCIENCE • FULL-STACK CREATOR
+                </div>
+                <p className="hero-bio-copy">
+                  I design and build clean, user-focused web applications and
+                  data-driven backends combining modern interfaces with
+                  structured engineering. Passionate about reliable systems,
+                  thoughtful typography, and practical AI.
+                </p>
 
-            <Col md={5} style={{ paddingBottom: 20 }}>
-              <img
-                src={homeLogo}
-                alt="home pic"
-                className="img-fluid"
-                style={{ maxHeight: "450px" }}
-              />
-            </Col>
-          </Row>
+                <div className="hero-availability">
+                  <span>✦</span> TAMIL NADU, INDIA
+                </div>
+
+                <div className="hero-actions">
+                  <Button as={Link} to="/project" className="btn-gold-primary">
+                    View Projects <AiOutlineArrowRight />
+                  </Button>
+                  <Button as={Link} to="/resume" className="btn-blue-outline">
+                    <CgFileDocument /> Resume
+                  </Button>
+                </div>
+              </Col>
+
+              <Col lg={5} className="hero-editorial-right">
+                <div className="royal-emblem-box">
+                  <div className="royal-emblem-top">
+                    <span>✦ EDITION 2026</span>
+                    <span>B.TECH AI &amp; DS</span>
+                  </div>
+                  <p className="royal-emblem-title">
+                    Turning ideas and structured data into refined digital
+                    experiences.
+                  </p>
+                </div>
+
+                <div className="hero-metrics-stack">
+                  <div className="hero-metric-item">
+                    <div className="hero-metric-num">03</div>
+                    <div className="hero-metric-label">
+                      Live Web Apps
+                      <br />
+                      Deployed
+                    </div>
+                  </div>
+                  <div className="hero-metric-item">
+                    <div className="hero-metric-num">05+</div>
+                    <div className="hero-metric-label">
+                      Hackathons &amp;
+                      <br />
+                      Symposiums
+                    </div>
+                  </div>
+                  <div className="hero-metric-item">
+                    <div className="hero-metric-num">7.85</div>
+                    <div className="hero-metric-label">
+                      University CGPA
+                      <br />
+                      Takshashila (2023–27)
+                    </div>
+                  </div>
+                </div>
+              </Col>
+            </Row>
+          </div>
         </Container>
       </Container>
-      <Home2 />
 
-      <Container>
-        <Row style={{ paddingTop: "50px", paddingBottom: "80px" }}>
-          <Col md={12} className="home-about-social">
-            <h1>Find Me On</h1>
-            <p>
-              Feel free to <span className="purple">connect </span>with me
-            </p>
-            <ul className="home-about-social-links">
-              <li className="social-icons">
-                <a
-                  href="https://github.com/soumyajit4419"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="icon-colour  home-social-icons"
-                >
-                  <AiFillGithub />
-                </a>
-              </li>
-              <li className="social-icons">
-                <a
-                  href="https://twitter.com/Soumyajit4419"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="icon-colour  home-social-icons"
-                >
-                  <AiOutlineTwitter />
-                </a>
-              </li>
-              <li className="social-icons">
-                <a
-                  href="https://www.linkedin.com/in/soumyajit4419/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="icon-colour  home-social-icons"
-                >
-                  <FaLinkedinIn />
-                </a>
-              </li>
-              <li className="social-icons">
-                <a
-                  href="https://www.instagram.com/soumyajit4419"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="icon-colour home-social-icons"
-                >
-                  <AiFillInstagram />
-                </a>
-              </li>
-            </ul>
-          </Col>
-        </Row>
-      </Container>
+      <Home2 />
     </section>
   );
 }
