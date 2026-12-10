@@ -1,0 +1,34 @@
+{
+  "files": {
+    "main.css": "/portfolio/static/css/main.56915332.css",
+    "main.js": "/portfolio/static/js/main.1bd31385.js",
+    "static/js/453.db9d5992.chunk.js": "/portfolio/static/js/453.db9d5992.chunk.js",
+    "static/media/sample-ecom.png": "/portfolio/static/media/sample-ecom.635e84cff8d20f4e8247.png",
+    "static/media/namma-dakshin.png": "/portfolio/static/media/namma-dakshin.cab9a94b97e258851182.png",
+    "static/media/travelguide-tn.png": "/portfolio/static/media/travelguide-tn.cc036c338f01af41cfda.png",
+    "static/media/Akash_Resume.pdf": "/portfolio/static/media/Akash_Resume.2c2129911faf73a8bdc3.pdf",
+    "static/media/SQL.svg": "/portfolio/static/media/SQL.7fd9bdcee9744b3b731709f2753c68af.svg",
+    "static/media/Mongo.svg": "/portfolio/static/media/Mongo.2c5a056ee9abf56973ee685904548bb8.svg",
+    "static/media/AWS.svg": "/portfolio/static/media/AWS.4029b6fea7c8192805f6a1bc1491257b.svg",
+    "static/media/Docker.svg": "/portfolio/static/media/Docker.e66b6dcb6f3f435cf76e5ad948b9bff7.svg",
+    "static/media/Postman.svg": "/portfolio/static/media/Postman.6ad333ddb332edba5d093c0f6ef5ae00.svg",
+    "static/media/vscode.svg": "/portfolio/static/media/vscode.f5afdf1c4c0b365325db1e067c48782d.svg",
+    "static/media/Google Chrome.svg": "/portfolio/static/media/Google Chrome.e4cb7a8170c050a508f0bb06b5606529.svg",
+    "static/media/Python.svg": "/portfolio/static/media/Python.9daed22c470296a63e19d0d509a1828b.svg",
+    "static/media/React.svg": "/portfolio/static/media/React.fa17b44468fe3c157fc20898567de2b4.svg",
+    "static/media/pre.svg": "/portfolio/static/media/pre.016af1fd53111d3e20e1.svg",
+    "static/media/Redis.svg": "/portfolio/static/media/Redis.ca3be4d5c06fdc721e2c078c75dd59f6.svg",
+    "index.html": "/portfolio/index.html",
+    "static/media/Node.svg": "/portfolio/static/media/Node.4ccf66deab4cce38fa6a744e962daa9f.svg",
+    "static/media/Javascript.svg": "/portfolio/static/media/Javascript.dcff0bf09e6c5ffc3eaea9cc7ec4c8f5.svg",
+    "static/media/Git.svg": "/portfolio/static/media/Git.9fbdd94cab5e68fd45b434fd29b1bb5e.svg",
+    "static/media/Tailwind.svg": "/portfolio/static/media/Tailwind.24603c32961e3bfa937c29527c7931cb.svg",
+    "main.56915332.css.map": "/portfolio/static/css/main.56915332.css.map",
+    "main.1bd31385.js.map": "/portfolio/static/js/main.1bd31385.js.map",
+    "453.db9d5992.chunk.js.map": "/portfolio/static/js/453.db9d5992.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.56915332.css",
+    "static/js/main.1bd31385.js"
+  ]
+}
