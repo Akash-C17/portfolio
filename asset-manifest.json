@@ -1,26 +1,12 @@
 {
   "files": {
-    "main.css": "/portfolio/static/css/main.6995fc28.css",
-    "main.js": "/portfolio/static/js/main.f18ded3e.js",
-    "static/js/453.f063bb1d.chunk.js": "/portfolio/static/js/453.f063bb1d.chunk.js",
+    "main.css": "/portfolio/static/css/main.56915332.css",
+    "main.js": "/portfolio/static/js/main.1bd31385.js",
+    "static/js/453.db9d5992.chunk.js": "/portfolio/static/js/453.db9d5992.chunk.js",
     "static/media/sample-ecom.png": "/portfolio/static/media/sample-ecom.635e84cff8d20f4e8247.png",
     "static/media/namma-dakshin.png": "/portfolio/static/media/namma-dakshin.cab9a94b97e258851182.png",
     "static/media/travelguide-tn.png": "/portfolio/static/media/travelguide-tn.cc036c338f01af41cfda.png",
-    "static/media/02-saas-landing.png": "/portfolio/static/media/02-saas-landing.aba35fd0bc72d8bf2635.png",
-    "static/media/04-real-estate.png": "/portfolio/static/media/04-real-estate.84f887ec562028e6d2c8.png",
-    "static/media/06-grocery-delivery.png": "/portfolio/static/media/06-grocery-delivery.3efcd3ff387f643dd04e.png",
-    "static/media/14-documentation-site.png": "/portfolio/static/media/14-documentation-site.d19a61e305e401332cac.png",
-    "static/media/09-admin-dashboard.png": "/portfolio/static/media/09-admin-dashboard.dd88f880108b63130dd1.png",
-    "static/media/07-freelance-marketplace.png": "/portfolio/static/media/07-freelance-marketplace.2b542dde6b071df2545c.png",
-    "static/media/01-digital-agency.png": "/portfolio/static/media/01-digital-agency.a99545bbe2132d5eebfc.png",
-    "static/media/12-expense-tracker.png": "/portfolio/static/media/12-expense-tracker.5ab0cd25c4c9546f954e.png",
     "static/media/Akash_Resume.pdf": "/portfolio/static/media/Akash_Resume.2c2129911faf73a8bdc3.pdf",
-    "static/media/16-coding-practice.png": "/portfolio/static/media/16-coding-practice.2bcd68893a35c9594a29.png",
-    "static/media/10-employee-management.png": "/portfolio/static/media/10-employee-management.1b18937106d5e234fee4.png",
-    "static/media/11-project-management.png": "/portfolio/static/media/11-project-management.fbd05460dafe30fa5b16.png",
-    "static/media/08-online-learning.png": "/portfolio/static/media/08-online-learning.8b3af004263a89b242e8.png",
-    "static/media/15-api-testing-platform.png": "/portfolio/static/media/15-api-testing-platform.55a6754d950eee7c9e1a.png",
-    "static/media/13-online-code-editor.png": "/portfolio/static/media/13-online-code-editor.2fb5a4934e34290dae03.png",
     "static/media/SQL.svg": "/portfolio/static/media/SQL.7fd9bdcee9744b3b731709f2753c68af.svg",
     "static/media/Mongo.svg": "/portfolio/static/media/Mongo.2c5a056ee9abf56973ee685904548bb8.svg",
     "static/media/AWS.svg": "/portfolio/static/media/AWS.4029b6fea7c8192805f6a1bc1491257b.svg",
@@ -37,12 +23,12 @@
     "static/media/Javascript.svg": "/portfolio/static/media/Javascript.dcff0bf09e6c5ffc3eaea9cc7ec4c8f5.svg",
     "static/media/Git.svg": "/portfolio/static/media/Git.9fbdd94cab5e68fd45b434fd29b1bb5e.svg",
     "static/media/Tailwind.svg": "/portfolio/static/media/Tailwind.24603c32961e3bfa937c29527c7931cb.svg",
-    "main.6995fc28.css.map": "/portfolio/static/css/main.6995fc28.css.map",
-    "main.f18ded3e.js.map": "/portfolio/static/js/main.f18ded3e.js.map",
-    "453.f063bb1d.chunk.js.map": "/portfolio/static/js/453.f063bb1d.chunk.js.map"
+    "main.56915332.css.map": "/portfolio/static/css/main.56915332.css.map",
+    "main.1bd31385.js.map": "/portfolio/static/js/main.1bd31385.js.map",
+    "453.db9d5992.chunk.js.map": "/portfolio/static/js/453.db9d5992.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.6995fc28.css",
-    "static/js/main.f18ded3e.js"
+    "static/css/main.56915332.css",
+    "static/js/main.1bd31385.js"
   ]
 }
