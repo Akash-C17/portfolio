@@ -1,10 +1,10 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   CATEGORIES,
-  CORE_STACK,
   OPEN_SOURCE_HIGHLIGHTS,
   PROJECTS,
+  STACK_GROUPS,
 } from "../../data/portfolioData";
 import ProjectCards from "../Projects/ProjectCards";
 
@@ -14,6 +14,11 @@ const DISCIPLINES = [
     label: "3D & Creative",
     summary:
       "Browser canvases built with WebGL, Three.js, and custom canvas pipelines where interaction and rendering performance drive the interface.",
+    specs: [
+      { label: "Rendering Stack", value: "Three.js, R3F, HTML5 Canvas" },
+      { label: "Interaction Pattern", value: "Spring kinematics & orbital camera" },
+      { label: "Output Formats", value: "60fps WebGL, PNG, Vector SVG" },
+    ],
     pairIds: ["3d-foodmenu", "text-glyph"],
   },
   {
@@ -21,6 +26,11 @@ const DISCIPLINES = [
     label: "Full-Stack",
     summary:
       "Production React and Next.js applications spanning marketplace state, project discovery workflows, and regional cultural directories.",
+    specs: [
+      { label: "Application Core", value: "Next.js 16, React 18/19, Router" },
+      { label: "Data & Commerce", value: "Carts, tax calc, localization" },
+      { label: "Deployment Target", value: "Static & CI-driven GitHub Pages" },
+    ],
     pairIds: ["projecthub", "namma-dakshin"],
   },
   {
@@ -28,12 +38,25 @@ const DISCIPLINES = [
     label: "AI & ML",
     summary:
       "Explainable ML research interfaces, local-first AI prioritization tools, and NLP classification pipelines.",
+    specs: [
+      { label: "Model Frameworks", value: "PyTorch, Scikit-Learn, TF-IDF" },
+      { label: "Explainability", value: "Grad-CAM maps & SHAP attributions" },
+      { label: "Decision Tooling", value: "ROI scoring & Zustand workflows" },
+    ],
     pairIds: ["echolv-xai", "priora-ai"],
   },
 ];
 
-function Home2() {
+const XAI_PIPELINE = [
+  { stage: "Input", detail: "Echocardiogram frame" },
+  { stage: "Segment", detail: "U-Net / U-Net++ LV mask" },
+  { stage: "Classify", detail: "ResNet-18 inference" },
+  { stage: "Explain", detail: "Grad-CAM & SHAP overlay" },
+];
+
+function Home2({ onInspect }) {
   const [searchParams, setSearchParams] = useSearchParams();
+  const searchInputRef = useRef(null);
 
   const rawDiscipline = searchParams.get("discipline");
   const selectedDiscipline = DISCIPLINES.some((d) => d.id === rawDiscipline)
@@ -44,6 +67,24 @@ function Home2() {
   const selectedCategory = CATEGORIES.includes(rawCategory) ? rawCategory : "All";
   const query = searchParams.get("q") || "";
 
+  useEffect(() => {
+    const handleShortcut = (event) => {
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+        return;
+      }
+      if (searchInputRef.current) {
+        event.preventDefault();
+        searchInputRef.current.focus();
+      }
+    };
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, []);
+
   const updateParam = (key, value, fallback) => {
     const next = new URLSearchParams(searchParams);
     if (!value || value === fallback) {
@@ -52,6 +93,17 @@ function Home2() {
       next.set(key, value);
     }
     setSearchParams(next, { replace: true });
+  };
+
+  const applyStackFilter = (techQuery) => {
+    const next = new URLSearchParams(searchParams);
+    next.delete("category");
+    next.set("q", techQuery);
+    setSearchParams(next, { replace: true });
+    const target = document.getElementById("archive-heading");
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   };
 
   const handleDisciplineKeyDown = (event, index) => {
@@ -91,7 +143,7 @@ function Home2() {
         selectedCategory === "All" || project.category === selectedCategory;
       if (!matchesCategory) return false;
       if (!trimmed) return true;
-      const haystack = `${project.title} ${project.subtitle} ${project.description} ${project.stack.join(
+      const haystack = `${project.title} ${project.subtitle} ${project.description} ${project.architecture || ""} ${project.stack.join(
         " "
       )}`.toLowerCase();
       return haystack.includes(trimmed);
@@ -102,6 +154,21 @@ function Home2() {
     () => PROJECTS.find((project) => project.id === "echolv-xai"),
     []
   );
+
+  const stackCounts = useMemo(() => {
+    const counts = {};
+    STACK_GROUPS.forEach((grp) => {
+      grp.items.forEach((item) => {
+        const needle = item.query.toLowerCase();
+        counts[item.query] = PROJECTS.filter((p) =>
+          `${p.title} ${p.description} ${p.architecture || ""} ${p.stack.join(" ")}`
+            .toLowerCase()
+            .includes(needle)
+        ).length;
+      });
+    });
+    return counts;
+  }, []);
 
   const activeDisciplineIndex = DISCIPLINES.findIndex(
     (d) => d.id === selectedDiscipline
@@ -149,58 +216,75 @@ function Home2() {
             aria-labelledby={`discipline-tab-${
               activeDisciplineIndex >= 0 ? activeDisciplineIndex : 0
             }`}
-            className="fd-explorer-grid"
           >
-            {disciplineProjects.map((project) => (
-              <article key={project.id} className="fd-compare-card">
-                <div className="fd-compare-media">
-                  <img
-                    src={project.imgPath}
-                    width={1280}
-                    height={800}
-                    alt={`${project.title} preview`}
-                    loading="lazy"
-                  />
+            <div className="fd-discipline-specs">
+              {activeDiscipline.specs.map((spec) => (
+                <div key={spec.label} className="fd-spec-cell">
+                  <div className="fd-spec-label">{spec.label}</div>
+                  <div className="fd-spec-value">{spec.value}</div>
                 </div>
-                <div className="fd-compare-body">
-                  <div className="fd-meta-line">
-                    {project.category} — {project.year}
+              ))}
+            </div>
+
+            <div className="fd-explorer-grid">
+              {disciplineProjects.map((project) => (
+                <article key={project.id} className="fd-compare-card">
+                  <div className="fd-compare-media">
+                    <img
+                      src={project.imgPath}
+                      width={1280}
+                      height={800}
+                      alt={`${project.title} preview`}
+                      loading="lazy"
+                    />
                   </div>
-                  <h3 className="fd-h3" translate="no">
-                    {project.title}
-                  </h3>
-                  <p className="fd-project-subtitle">{project.subtitle}</p>
-                  <p className="fd-copy">{project.description}</p>
-                  <div className="fd-stack-list">
-                    {project.stack.map((tech) => (
-                      <span key={tech} className="fd-tag" translate="no">
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="fd-actions">
-                    {project.demoLink && (
+                  <div className="fd-compare-body">
+                    <div className="fd-meta-line">
+                      {project.category} — {project.year}
+                    </div>
+                    <h3 className="fd-h3" translate="no">
+                      {project.title}
+                    </h3>
+                    <p className="fd-project-subtitle">{project.subtitle}</p>
+                    <p className="fd-copy">{project.architecture || project.description}</p>
+                    <div className="fd-stack-list">
+                      {project.stack.map((tech) => (
+                        <span key={tech} className="fd-tag" translate="no">
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="fd-actions">
+                      {project.demoLink && (
+                        <a
+                          href={project.demoLink}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="fd-btn fd-btn-primary fd-btn-sm"
+                        >
+                          Open Live Site
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        className="fd-btn fd-btn-secondary fd-btn-sm"
+                        onClick={() => onInspect(project.id)}
+                      >
+                        Case Study
+                      </button>
                       <a
-                        href={project.demoLink}
+                        href={project.ghLink}
                         target="_blank"
                         rel="noreferrer"
-                        className="fd-btn fd-btn-primary fd-btn-sm"
+                        className="fd-btn fd-btn-secondary fd-btn-sm"
                       >
-                        Open Live Site
+                        Read Source
                       </a>
-                    )}
-                    <a
-                      href={project.ghLink}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="fd-btn fd-btn-secondary fd-btn-sm"
-                    >
-                      Read Source
-                    </a>
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -213,7 +297,7 @@ function Home2() {
                 Selected Projects and Experiments
               </h2>
               <p className="fd-copy">
-                Filter all 11 builds by category or search across titles, architectures, and libraries.
+                Filter all 11 builds by category, inspect architectural case studies, or search across frameworks and models.
               </p>
             </div>
             <Link to="/project" className="fd-btn fd-btn-secondary fd-btn-sm">
@@ -236,11 +320,15 @@ function Home2() {
               ))}
             </div>
 
-            <div>
+            <div className="fd-toolbar-right">
+              <span className="fd-count-badge" aria-live="polite">
+                Showing {filteredProjects.length} of {PROJECTS.length} Builds
+              </span>
               <label htmlFor="home-project-search" className="fd-sr-only">
-                Search projects by title, stack, or focus
+                Search projects by title, stack, or architecture
               </label>
               <input
+                ref={searchInputRef}
                 id="home-project-search"
                 name="projectSearch"
                 type="search"
@@ -248,23 +336,35 @@ function Home2() {
                 className="fd-search"
                 value={query}
                 onChange={(event) => updateParam("q", event.target.value, "")}
-                placeholder="Search React, Three.js, PyTorch…"
+                placeholder="Search React, Three.js, PyTorch… (Press /)"
               />
             </div>
           </div>
 
-          <div className="fd-sr-only" aria-live="polite">
-            Showing {filteredProjects.length} of {PROJECTS.length} projects
-          </div>
-
           {filteredProjects.length === 0 ? (
             <div className="fd-empty-state" role="status" aria-live="polite">
-              No projects match your current filter. Clear the search query or switch back to All.
+              No projects match your current filter.{" "}
+              <button
+                type="button"
+                className="fd-inline-reset"
+                onClick={() => {
+                  const next = new URLSearchParams(searchParams);
+                  next.delete("category");
+                  next.delete("q");
+                  setSearchParams(next, { replace: true });
+                }}
+              >
+                Reset Filters
+              </button>
             </div>
           ) : (
             <div className="fd-archive-grid">
               {filteredProjects.map((project) => (
-                <ProjectCards key={project.id} project={project} />
+                <ProjectCards
+                  key={project.id}
+                  project={project}
+                  onInspect={() => onInspect(project.id)}
+                />
               ))}
             </div>
           )}
@@ -279,33 +379,43 @@ function Home2() {
                 Open-Source Fixes and AI Research
               </h2>
               <p className="fd-lead">
-                Alongside shipped web apps, this repository portfolio tracks explainable ML tooling and upstream pull requests covering bug fixes, CLI flags, and documentation.
+                Alongside shipped web apps, this repository portfolio tracks explainable ML tooling and 43 public pull requests covering bug fixes, CLI flags, and diagnostics.
               </p>
 
               {echoProject && (
                 <div className="fd-featured-box">
                   <div className="fd-meta-line" style={{ color: "#e0b84c" }}>
-                    Featured Repository
+                    Featured Research Pipeline
                   </div>
                   <h3 className="fd-h3" translate="no">
                     {echoProject.title}
                   </h3>
                   <p className="fd-copy">{echoProject.description}</p>
-                  <div className="fd-stack-list">
-                    {echoProject.stack.map((tech) => (
-                      <span key={tech} className="fd-tag" translate="no">
-                        {tech}
-                      </span>
+
+                  <div className="fd-pipeline-flow" aria-label="EchoLV-XAI Processing Stages">
+                    {XAI_PIPELINE.map((step) => (
+                      <div key={step.stage} className="fd-pipeline-step">
+                        <div className="fd-pipeline-stage">{step.stage}</div>
+                        <div className="fd-pipeline-detail">{step.detail}</div>
+                      </div>
                     ))}
                   </div>
-                  <div className="fd-actions">
+
+                  <div className="fd-actions" style={{ marginTop: 18 }}>
+                    <button
+                      type="button"
+                      className="fd-btn fd-btn-secondary fd-btn-sm"
+                      onClick={() => onInspect(echoProject.id)}
+                    >
+                      Inspect Pipeline Architecture
+                    </button>
                     <a
                       href={echoProject.ghLink}
                       target="_blank"
                       rel="noreferrer"
                       className="fd-btn fd-btn-secondary fd-btn-sm"
                     >
-                      Inspect <span translate="no">EchoLV-XAI</span>
+                      Read Source
                     </a>
                   </div>
                 </div>
@@ -336,7 +446,7 @@ function Home2() {
           <div className="fd-profile-grid">
             <div>
               <h2 id="background-heading" className="fd-h2">
-                Education, Leadership, and Core Stack
+                Education, Leadership, and Capability Index
               </h2>
               <p className="fd-lead">
                 Currently pursuing a Bachelor of Technology in Artificial Intelligence and Data Science while organizing campus engineering events and technical workshops.
@@ -358,26 +468,47 @@ function Home2() {
               </div>
 
               <div className="fd-info-block">
-                <h3 className="fd-h3">Campus Leadership</h3>
+                <h3 className="fd-h3">Campus Leadership &amp; Hackathons</h3>
                 <ul className="fd-info-list">
                   <li>President, AI and Data Science Department Association</li>
-                  <li>Organizer, Auristra 2026 Technical Symposium</li>
-                  <li>Lead Coordinator, Smart India Hackathon (SIH) internal rounds</li>
+                  <li>Organizer, Auristra 2026 Symposium &amp; Lead Coordinator, Smart India Hackathon (SIH)</li>
+                  <li>Competitor: SIH 2025, DATAthon SRM, XEclave (Xebia), SMVEC 24-Hour, Pravesha 2025</li>
                 </ul>
               </div>
             </div>
 
             <div>
               <div className="fd-info-block">
-                <h3 className="fd-h3">Core Technologies</h3>
-                <p className="fd-copy">
-                  Libraries, runtimes, and tools used across shipped projects and current coursework.
+                <h3 className="fd-h3">Interactive Stack Matrix</h3>
+                <p className="fd-copy" style={{ marginBottom: 14 }}>
+                  Select any technology below to filter matching projects in the archive above.
                 </p>
-                <div className="fd-stack-list" style={{ marginBottom: 0 }}>
-                  {CORE_STACK.map((tool) => (
-                    <span key={tool} className="fd-tag" translate="no">
-                      {tool}
-                    </span>
+
+                <div className="fd-stack-matrix">
+                  {STACK_GROUPS.map((grp) => (
+                    <div key={grp.group} className="fd-stack-group">
+                      <div className="fd-stack-group-title">{grp.group}</div>
+                      <div className="fd-stack-Matrix-items">
+                        {grp.items.map((item) => {
+                          const count = stackCounts[item.query] || 0;
+                          const isActive =
+                            query.trim().toLowerCase() === item.query.toLowerCase();
+                          return (
+                            <button
+                              key={item.label}
+                              type="button"
+                              className={`fd-matrix-btn ${isActive ? "is-active" : ""}`}
+                              onClick={() => applyStackFilter(item.query)}
+                            >
+                              <span translate="no">{item.label}</span>
+                              {count > 0 && (
+                                <span className="fd-matrix-count">{count}</span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
                   ))}
                 </div>
               </div>

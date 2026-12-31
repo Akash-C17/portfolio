@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import ProjectCards from "./ProjectCards";
+import ProjectDrawer from "./ProjectDrawer";
 import { CATEGORIES, PROJECTS } from "../../data/portfolioData";
 
 function Projects() {
@@ -9,6 +10,12 @@ function Projects() {
   const rawCategory = searchParams.get("category");
   const selectedCategory = CATEGORIES.includes(rawCategory) ? rawCategory : "All";
   const query = searchParams.get("q") || "";
+  const activeProjectId = searchParams.get("project");
+
+  const inspectedProject = useMemo(
+    () => PROJECTS.find((p) => p.id === activeProjectId) || null,
+    [activeProjectId]
+  );
 
   const updateParam = (key, value, fallback) => {
     const next = new URLSearchParams(searchParams);
@@ -20,6 +27,18 @@ function Projects() {
     setSearchParams(next, { replace: true });
   };
 
+  const openProject = (projectId) => {
+    const next = new URLSearchParams(searchParams);
+    next.set("project", projectId);
+    setSearchParams(next, { replace: false });
+  };
+
+  const closeProject = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete("project");
+    setSearchParams(next, { replace: true });
+  };
+
   const filtered = useMemo(() => {
     const trimmed = query.trim().toLowerCase();
     return PROJECTS.filter((project) => {
@@ -27,7 +46,7 @@ function Projects() {
         selectedCategory === "All" || project.category === selectedCategory;
       if (!matchesCategory) return false;
       if (!trimmed) return true;
-      const haystack = `${project.title} ${project.subtitle} ${project.description} ${project.stack.join(
+      const haystack = `${project.title} ${project.subtitle} ${project.description} ${project.architecture || ""} ${project.stack.join(
         " "
       )}`.toLowerCase();
       return haystack.includes(trimmed);
@@ -62,9 +81,12 @@ function Projects() {
               ))}
             </div>
 
-            <div>
+            <div className="fd-toolbar-right">
+              <span className="fd-count-badge" aria-live="polite">
+                Showing {filtered.length} of {PROJECTS.length} Builds
+              </span>
               <label htmlFor="archive-project-search" className="fd-sr-only">
-                Search projects by title, stack, or focus
+                Search projects by title, stack, or architecture
               </label>
               <input
                 id="archive-project-search"
@@ -79,10 +101,6 @@ function Projects() {
             </div>
           </div>
 
-          <div className="fd-sr-only" aria-live="polite">
-            Showing {filtered.length} of {PROJECTS.length} projects
-          </div>
-
           {filtered.length === 0 ? (
             <div className="fd-empty-state" role="status" aria-live="polite">
               No projects match your current filter. Clear the search query or select All.
@@ -90,12 +108,18 @@ function Projects() {
           ) : (
             <div className="fd-archive-grid">
               {filtered.map((project) => (
-                <ProjectCards key={project.id} project={project} />
+                <ProjectCards
+                  key={project.id}
+                  project={project}
+                  onInspect={() => openProject(project.id)}
+                />
               ))}
             </div>
           )}
         </div>
       </section>
+
+      <ProjectDrawer project={inspectedProject} onClose={closeProject} />
     </main>
   );
 }

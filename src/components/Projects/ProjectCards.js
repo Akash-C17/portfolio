@@ -1,6 +1,6 @@
 import React from "react";
 
-function ProjectCards({ project }) {
+function ProjectCards({ project, onInspect }) {
   return (
     <article className="fd-project-card">
       <div className="fd-project-media">
@@ -39,6 +39,15 @@ function ProjectCards({ project }) {
             >
               Open Live Site
             </a>
+          )}
+          {onInspect && (
+            <button
+              type="button"
+              className="fd-btn fd-btn-secondary fd-btn-sm"
+              onClick={onInspect}
+            >
+              Case Study
+            </button>
           )}
           <a
             href={project.ghLink}

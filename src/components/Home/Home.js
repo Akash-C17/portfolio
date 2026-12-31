@@ -1,13 +1,34 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import Home2 from "./Home2";
+import HeroCanvas from "./HeroCanvas";
+import ProjectDrawer from "../Projects/ProjectDrawer";
 import { PROJECTS } from "../../data/portfolioData";
 
 const STAGE_PROJECTS = PROJECTS.slice(0, 4);
 
 function Home() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [searchParams, setSearchParams] = useSearchParams();
   const current = STAGE_PROJECTS[activeIndex];
+
+  const activeProjectId = searchParams.get("project");
+  const inspectedProject = useMemo(
+    () => PROJECTS.find((p) => p.id === activeProjectId) || null,
+    [activeProjectId]
+  );
+
+  const openProject = (projectId) => {
+    const next = new URLSearchParams(searchParams);
+    next.set("project", projectId);
+    setSearchParams(next, { replace: false });
+  };
+
+  const closeProject = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete("project");
+    setSearchParams(next, { replace: true });
+  };
 
   const handleStageKeyDown = (event, index) => {
     let nextIndex = null;
@@ -28,14 +49,15 @@ function Home() {
   return (
     <main id="main-content">
       <section className="fd-hero">
-        <div className="fd-container">
+        <HeroCanvas />
+        <div className="fd-container fd-hero-layer">
           <div className="fd-hero-grid">
             <div className="fd-hero-reveal">
               <h1 className="fd-h1">
                 Software Built for the Web, 3D, and AI.
               </h1>
               <p className="fd-lead">
-                Explore full-stack React applications, Three.js canvases, and applied ML tools built by Akash across 11 shipped projects and 43 public pull requests in Tamil Nadu.
+                Explore full-stack React and Next.js applications, Three.js canvases, and explainable ML pipelines built by Akash across 11 shipped builds and 43 public pull requests in Tamil Nadu.
               </p>
 
               <div className="fd-actions">
@@ -45,6 +67,13 @@ function Home() {
                 <Link to="/resume" className="fd-btn fd-btn-secondary">
                   View Resume
                 </Link>
+                <button
+                  type="button"
+                  className="fd-btn fd-btn-secondary"
+                  onClick={() => openProject(current.id)}
+                >
+                  Inspect Active Build
+                </button>
               </div>
             </div>
 
@@ -101,14 +130,13 @@ function Home() {
                         Open Live Site
                       </a>
                     )}
-                    <a
-                      href={current.ghLink}
-                      target="_blank"
-                      rel="noreferrer"
+                    <button
+                      type="button"
                       className="fd-btn fd-btn-secondary fd-btn-sm"
+                      onClick={() => openProject(current.id)}
                     >
-                      Read Source
-                    </a>
+                      Case Study
+                    </button>
                   </div>
                 </div>
               </div>
@@ -117,7 +145,8 @@ function Home() {
         </div>
       </section>
 
-      <Home2 />
+      <Home2 onInspect={openProject} />
+      <ProjectDrawer project={inspectedProject} onClose={closeProject} />
     </main>
   );
 }
