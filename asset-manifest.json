@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/portfolio/static/css/main.6c6baee6.css",
-    "main.js": "/portfolio/static/js/main.a62d79cc.js",
+    "main.css": "/portfolio/static/css/main.89cb973b.css",
+    "main.js": "/portfolio/static/js/main.494483df.js",
     "static/js/453.db9d5992.chunk.js": "/portfolio/static/js/453.db9d5992.chunk.js",
     "static/media/sample-ecom.png": "/portfolio/static/media/sample-ecom.635e84cff8d20f4e8247.png",
     "static/media/namma-dakshin.png": "/portfolio/static/media/namma-dakshin.cab9a94b97e258851182.png",
@@ -12,18 +12,17 @@
     "static/media/fake-news-detector.png": "/portfolio/static/media/fake-news-detector.7216430d3f1da44e8a8d.png",
     "static/media/echolv-xai.png": "/portfolio/static/media/echolv-xai.456e82738f4d0d2e645f.png",
     "static/media/priora-ai.png": "/portfolio/static/media/priora-ai.af6809ff53599367275d.png",
-    "static/media/akash-portrait.jpg": "/portfolio/static/media/akash-portrait.1334ca29e9e61e27633b.jpg",
     "static/media/threejs-resume.png": "/portfolio/static/media/threejs-resume.48d1133a0985ab2ab7c2.png",
     "static/media/akash-hero.jpg": "/portfolio/static/media/akash-hero.3c6016a0eca7a0e26ba3.jpg",
     "static/media/Akash_Resume.pdf": "/portfolio/static/media/Akash_Resume.d82ed229d62c6cec1bb6.pdf",
     "static/media/text-glyph.png": "/portfolio/static/media/text-glyph.d7fe24fb9cc5f935c04e.png",
     "index.html": "/portfolio/index.html",
-    "main.6c6baee6.css.map": "/portfolio/static/css/main.6c6baee6.css.map",
-    "main.a62d79cc.js.map": "/portfolio/static/js/main.a62d79cc.js.map",
+    "main.89cb973b.css.map": "/portfolio/static/css/main.89cb973b.css.map",
+    "main.494483df.js.map": "/portfolio/static/js/main.494483df.js.map",
     "453.db9d5992.chunk.js.map": "/portfolio/static/js/453.db9d5992.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.6c6baee6.css",
-    "static/js/main.a62d79cc.js"
+    "static/css/main.89cb973b.css",
+    "static/js/main.494483df.js"
   ]
 }
