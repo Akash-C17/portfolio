@@ -3,7 +3,6 @@ import AboutCard from "./AboutCard";
 import Github from "./Github";
 import CopyEmailButton from "../CopyEmailButton";
 import { useScrollReveal } from "../../hooks/useScrollReveal";
-import aboutImg from "../../Assets/akash-portrait.jpg";
 import { OPEN_SOURCE_HIGHLIGHTS } from "../../data/portfolioData";
 
 function About() {
@@ -23,16 +22,17 @@ function About() {
         <div className="fd-container">
           <div className="fd-profile-grid">
             <div>
-              <div className="fd-portrait-wrap" style={{ marginBottom: 24 }}>
-                <img
-                  src={aboutImg}
-                  width={770}
-                  height={1024}
-                  alt="Portrait of Akash"
-                />
+              <div className="fd-info-block">
+                <h2 className="fd-h3">Focus and Hackathons</h2>
+                <ul className="fd-info-list">
+                  <li>Full-stack React &amp; Next.js web applications deployed via CI/CD</li>
+                  <li>Interactive Three.js &amp; HTML5 Canvas 3D browser graphics</li>
+                  <li>Applied PyTorch segmentation, Grad-CAM, and SHAP explainability</li>
+                  <li>SIH 2025, DATAthon SRM, XEclave (Xebia), SMVEC, Pravesha 2025</li>
+                </ul>
               </div>
 
-              <div className="fd-contact-panel" style={{ marginTop: 0 }}>
+              <div className="fd-contact-panel" style={{ marginTop: 20 }}>
                 <div>
                   <h2 className="fd-h3">Direct Contact</h2>
                   <p className="fd-copy">

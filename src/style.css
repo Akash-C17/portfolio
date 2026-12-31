@@ -685,7 +685,7 @@
   color: var(--fd-slate);
   max-width: 66ch;
   margin: 0;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 .fd-band-navy .fd-copy {

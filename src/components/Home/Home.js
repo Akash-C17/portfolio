@@ -3,7 +3,6 @@ import { Link, useSearchParams } from "react-router-dom";
 import Home2 from "./Home2";
 import ProjectDrawer from "../Projects/ProjectDrawer";
 import akashHeroImg from "../../Assets/akash-hero.jpg";
-import akashCasualImg from "../../Assets/akash-portrait.jpg";
 import { PROJECTS } from "../../data/portfolioData";
 
 const ORBIT_CARDS = [
@@ -156,7 +155,7 @@ function Home() {
 
             <aside className="fd-sat-note fd-sat-top-right" aria-label="Collaboration Highlight">
               <div className="fd-sat-avatars" aria-hidden="true">
-                <img src={akashCasualImg} width={770} height={1024} alt="" />
+                <img src={akashHeroImg} width={790} height={1024} alt="" />
                 <span>43+</span>
               </div>
               <div className="fd-sat-title">Build open source, daily.</div>
