@@ -317,7 +317,7 @@ function Home2() {
                 </div>
                 <div className="fd-actions">
                   <a
-                    href="mailto:akashaadhi17@gmail.com"
+                    href="mailto:cakashpvt@gmail.com"
                     className="fd-btn fd-btn-primary fd-btn-sm"
                   >
                     Send email

@@ -28,12 +28,12 @@ function About() {
                 <div>
                   <h2 className="fd-h3">Direct contact</h2>
                   <p className="fd-copy">
-                    Reach out at akashaadhi17@gmail.com for internships or engineering collaboration.
+                    Reach out at cakashpvt@gmail.com for internships or engineering collaboration.
                   </p>
                 </div>
                 <div className="fd-actions">
                   <a
-                    href="mailto:akashaadhi17@gmail.com"
+                    href="mailto:cakashpvt@gmail.com"
                     className="fd-btn fd-btn-primary fd-btn-sm"
                   >
                     Send email
