@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/portfolio/static/css/main.a90a2e20.css",
-    "main.js": "/portfolio/static/js/main.3f916226.js",
+    "main.css": "/portfolio/static/css/main.86a78a60.css",
+    "main.js": "/portfolio/static/js/main.2b9f27ec.js",
     "static/js/453.db9d5992.chunk.js": "/portfolio/static/js/453.db9d5992.chunk.js",
     "static/media/sample-ecom.png": "/portfolio/static/media/sample-ecom.635e84cff8d20f4e8247.png",
     "static/media/namma-dakshin.png": "/portfolio/static/media/namma-dakshin.cab9a94b97e258851182.png",
@@ -14,15 +14,15 @@
     "static/media/priora-ai.png": "/portfolio/static/media/priora-ai.af6809ff53599367275d.png",
     "static/media/threejs-resume.png": "/portfolio/static/media/threejs-resume.48d1133a0985ab2ab7c2.png",
     "static/media/about.png": "/portfolio/static/media/about.d678b07bb7b6ed7e906d.png",
-    "static/media/Akash_Resume.pdf": "/portfolio/static/media/Akash_Resume.385b03b685948f7e503b.pdf",
+    "static/media/Akash_Resume.pdf": "/portfolio/static/media/Akash_Resume.d82ed229d62c6cec1bb6.pdf",
     "static/media/text-glyph.png": "/portfolio/static/media/text-glyph.d7fe24fb9cc5f935c04e.png",
     "index.html": "/portfolio/index.html",
-    "main.a90a2e20.css.map": "/portfolio/static/css/main.a90a2e20.css.map",
-    "main.3f916226.js.map": "/portfolio/static/js/main.3f916226.js.map",
+    "main.86a78a60.css.map": "/portfolio/static/css/main.86a78a60.css.map",
+    "main.2b9f27ec.js.map": "/portfolio/static/js/main.2b9f27ec.js.map",
     "453.db9d5992.chunk.js.map": "/portfolio/static/js/453.db9d5992.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.a90a2e20.css",
-    "static/js/main.3f916226.js"
+    "static/css/main.86a78a60.css",
+    "static/js/main.2b9f27ec.js"
   ]
 }
