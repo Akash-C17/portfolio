@@ -1,58 +1,27 @@
 import React from "react";
-import { Container, Row, Col } from "react-bootstrap";
-import { AiFillGithub } from "react-icons/ai";
-import { FaLinkedinIn } from "react-icons/fa";
-import { SiGmail } from "react-icons/si";
+import { Link } from "react-router-dom";
 
 function Footer() {
-  let date = new Date();
-  let year = date.getFullYear();
+  const year = new Date().getFullYear();
+
   return (
-    <Container fluid className="footer">
-      <Row>
-        <Col md="4" className="footer-copywright">
-          <h3>Designed and Developed by Akash</h3>
-        </Col>
-        <Col md="4" className="footer-copywright">
-          <h3>Copyright © {year} AKASH</h3>
-        </Col>
-        <Col md="4" className="footer-body">
-          <ul className="footer-icons">
-            <li className="social-icons">
-              <a
-                href="https://github.com/Akash-C17"
-                style={{ color: "white" }}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="GitHub"
-              >
-                <AiFillGithub />
-              </a>
-            </li>
-            <li className="social-icons">
-              <a
-                href="https://www.linkedin.com/in/akashcdaeng"
-                style={{ color: "white" }}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn"
-              >
-                <FaLinkedinIn />
-              </a>
-            </li>
-            <li className="social-icons">
-              <a
-                href="mailto:cakashpvt@gmail.com"
-                style={{ color: "white" }}
-                aria-label="Gmail"
-              >
-                <SiGmail />
-              </a>
-            </li>
-          </ul>
-        </Col>
-      </Row>
-    </Container>
+    <footer className="ts-footer">
+      <div>
+        <strong>Akash</strong> · B.Tech AI &amp; Data Science · Tamil Nadu, India · © {year}
+      </div>
+      <div className="ts-footer-links">
+        <Link to="/project">Projects</Link>
+        <Link to="/about">About</Link>
+        <Link to="/resume">Resume</Link>
+        <a href="mailto:cakashpvt@gmail.com">cakashpvt@gmail.com</a>
+        <a href="https://github.com/Akash-C17" target="_blank" rel="noreferrer">
+          GitHub
+        </a>
+        <a href="https://www.linkedin.com/in/akashcdaeng" target="_blank" rel="noreferrer">
+          LinkedIn
+        </a>
+      </div>
+    </footer>
   );
 }
 

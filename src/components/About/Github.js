@@ -1,27 +1,23 @@
 import React from "react";
 import GitHubCalendar from "react-github-calendar";
-import { Row } from "react-bootstrap";
 
 function Github() {
   return (
-    <Row
-      style={{
-        justifyContent: "center",
-        paddingBottom: "10px",
-        color: "white",
-      }}
-    >
-      <h1 className="project-heading pb-4" style={{ paddingBottom: "20px" }}>
-        Days I <strong className="purple">Code</strong>
-      </h1>
-      <GitHubCalendar
-        username="Akash-C17"
-        blockSize={30}
-        blockMargin={10}
-        color="#d4af37"
-        fontSize={20}
-      />
-    </Row>
+    <div style={{ color: "var(--ink)" }}>
+      <h2 className="ts-heading" style={{ fontSize: "clamp(1.5rem, 2.4vw, 2.2rem)", marginBottom: "1.5rem" }}>
+        GitHub Contributions
+      </h2>
+      <div style={{ overflowX: "auto" }}>
+        <GitHubCalendar
+          username="Akash-C17"
+          blockSize={15}
+          blockMargin={5}
+          color="#234d2c"
+          fontSize={15}
+          colorScheme="light"
+        />
+      </div>
+    </div>
   );
 }
 

@@ -1,63 +1,77 @@
 import React from "react";
-import { Container, Row, Col } from "react-bootstrap";
 import Github from "./Github";
-import Techstack from "./Techstack";
 import Aboutcard from "./AboutCard";
-import Toolstack from "./Toolstack";
-import { FaGraduationCap, FaTrophy } from "react-icons/fa";
+import { CORE_STACK, OPEN_SOURCE_HIGHLIGHTS } from "../../data/portfolioData";
 
 function About() {
   return (
-    <Container fluid className="about-section">
-      <Container>
-        <Row className="g-4 align-items-stretch" style={{ paddingBottom: "40px" }}>
-          <Col lg={7}>
-            <h1 className="project-heading" style={{ textAlign: "left", marginBottom: "18px" }}>
-              ABOUT <strong className="purple">AKASH</strong>
-            </h1>
-            <Aboutcard />
-          </Col>
-          <Col lg={5} className="d-flex flex-column justify-content-center">
-            <div className="focus-card" style={{ marginTop: "48px" }}>
-              <div className="focus-card-title">
-                <FaGraduationCap /> Education
-              </div>
-              <p className="focus-card-desc" style={{ color: "#e2e8f0" }}>
-                <strong>Takshashila University, Tindivanam</strong> (2023–2027)
-                <br />
-                B.Tech in Artificial Intelligence &amp; Data Science • CGPA: 7.85/10
-              </p>
+    <main className="ts-page-wrap">
+      <div className="ts-about-grid">
+        <div>
+          <h1 className="ts-heading">About Akash</h1>
+          <Aboutcard />
+
+          <div className="ts-about-panel" style={{ marginTop: "2.5rem" }}>
+            <h2 className="ts-heading" style={{ fontSize: "clamp(1.3rem, 2vw, 1.75rem)" }}>
+              Technical Skillset
+            </h2>
+            <div className="ts-stack-list">
+              {CORE_STACK.map((item) => (
+                <span key={item} className="ts-stack-item">
+                  {item}
+                </span>
+              ))}
             </div>
-            <div className="focus-card">
-              <div className="focus-card-title">
-                <FaTrophy /> Leadership, Open Source &amp; Hackathons
-              </div>
-              <p className="focus-card-desc" style={{ color: "#e2e8f0" }}>
-                • President, AI &amp; Data Science Association
-                <br />
-                • Maintainer: MergeForge (`projecthub`) &amp; 40+ Public Open-Source PRs
-                <br />
-                • Organizer: Auristra 2026 &amp; TU 24-Hour Hackathon • Lead Coordinator: SIH
-                <br />
-                • Participant: SIH 2025, DATAthon (SRM), XEclave (Xebia)
-              </p>
+          </div>
+        </div>
+
+        <div>
+          <div className="ts-about-panel">
+            <h2 className="ts-heading" style={{ fontSize: "clamp(1.3rem, 2vw, 1.75rem)", marginBottom: "0.75rem" }}>
+              Education
+            </h2>
+            <p className="ts-copy">
+              <strong>Takshashila University, Tindivanam</strong> (2023–2027)
+              <br />
+              B.Tech in Artificial Intelligence &amp; Data Science · CGPA: 7.85/10
+            </p>
+          </div>
+
+          <div className="ts-about-panel">
+            <h2 className="ts-heading" style={{ fontSize: "clamp(1.3rem, 2vw, 1.75rem)", marginBottom: "0.75rem" }}>
+              Leadership &amp; Hackathons
+            </h2>
+            <p className="ts-copy">
+              President, AI &amp; Data Science Association
+              <br />
+              Organizer: Auristra 2026 &amp; TU 24-Hour Hackathon
+              <br />
+              Lead Coordinator: Smart India Hackathon (SIH)
+              <br />
+              Participant: SIH 2025, DATAthon (SRM), XEclave (Xebia)
+            </p>
+          </div>
+
+          <div className="ts-about-panel">
+            <h2 className="ts-heading" style={{ fontSize: "clamp(1.3rem, 2vw, 1.75rem)", marginBottom: "0.75rem" }}>
+              Open-Source Activity (43 Public PRs)
+            </h2>
+            <div style={{ display: "grid", gap: "0.6rem" }}>
+              {OPEN_SOURCE_HIGHLIGHTS.map((pr) => (
+                <div key={pr.repo} style={{ fontSize: "0.92rem" }}>
+                  <strong>{pr.repo}</strong> —{" "}
+                  <span style={{ color: "var(--ink-muted)" }}>{pr.note}</span>
+                </div>
+              ))}
             </div>
-          </Col>
-        </Row>
+          </div>
+        </div>
+      </div>
 
-        <h2 className="project-heading">
-          TECHNICAL <strong className="purple">SKILLSET</strong>
-        </h2>
-        <Techstack />
-
-        <h2 className="project-heading">
-          TOOLS &amp; <strong className="purple">PLATFORMS</strong>
-        </h2>
-        <Toolstack />
-
+      <div style={{ marginTop: "3rem", borderTop: "1px solid var(--line)", paddingTop: "2.5rem" }}>
         <Github />
-      </Container>
-    </Container>
+      </div>
+    </main>
   );
 }
 

@@ -1,102 +1,101 @@
-import React from "react";
-import { Container, Row, Col } from "react-bootstrap";
-import Button from "react-bootstrap/Button";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import Home2 from "./Home2";
-import { AiOutlineArrowRight } from "react-icons/ai";
-import { CgFileDocument } from "react-icons/cg";
+import { PROJECTS } from "../../data/portfolioData";
+
+const PINBOARD_ITEMS = PROJECTS.slice(0, 5);
 
 function Home() {
+  const [featuredId, setFeaturedId] = useState(PINBOARD_ITEMS[0].id);
+  const featured =
+    PINBOARD_ITEMS.find((p) => p.id === featuredId) || PINBOARD_ITEMS[0];
+  const miniatures = PINBOARD_ITEMS.filter((p) => p.id !== featured.id).slice(0, 4);
+
   return (
-    <section>
-      <Container fluid className="home-section" id="home">
-        <Container>
-          <div className="hero-top-meta">
-            <span>AI &amp; DATA SCIENCE • FULL-STACK DEVELOPER</span>
-            <span className="meta-right">
-              <span style={{ color: "#d4af37" }}>✦</span> OPEN TO COLLABORATION
-            </span>
-          </div>
+    <main>
+      <section className="ts-pinboard" aria-label="Introduction and selected work">
+        <nav className="menu" data-ts-menu aria-label="Primary">
+          <Link to="/" rel="home" data-ts-home="">
+            Akash
+          </Link>
+          <Link to="/project">Projects</Link>
+          <Link to="/about">About</Link>
+          <Link to="/resume">Resume</Link>
+          <a
+            href="https://github.com/Akash-C17"
+            target="_blank"
+            rel="noreferrer"
+            data-ts-keep=""
+          >
+            GitHub
+          </a>
+        </nav>
 
-          <div className="hero-stage">
-            <div className="hero-watermark" aria-hidden="true">
-              PORTFOLIO
+        <h1 className="title">Software, 3D Web &amp; Applied AI.</h1>
+
+        <p className="context">
+          B.Tech Artificial Intelligence &amp; Data Science undergraduate building
+          React and Next.js applications, Three.js spaces, and PyTorch computer-vision
+          prototypes in Tamil Nadu.
+        </p>
+
+        <div className="pin-action">
+          <Link to="/project" className="ts-btn">
+            Browse 11 projects
+          </Link>
+          <Link to="/resume" className="ts-btn ts-btn-ghost">
+            View resume
+          </Link>
+        </div>
+
+        <div className="work">
+          <div className="ts-pinboard-plate">
+            <img src={featured.imgPath} alt={`${featured.title} interface`} />
+          </div>
+          <div className="ts-pinboard-caption">
+            <div>
+              <strong>{featured.title}</strong> ·{" "}
+              <span>{featured.subtitle}</span>
             </div>
-
-            <Row className="hero-foreground align-items-center g-5">
-              <Col lg={7} className="text-start">
-                <div className="hero-script-intro">Hello, I’m</div>
-                <h1 className="hero-display-name">AKASH</h1>
-                <div className="hero-role-line">
-                  AI &amp; DATA SCIENCE • FULL-STACK CREATOR
-                </div>
-                <p className="hero-bio-copy">
-                  I design and build clean, user-focused web applications and
-                  data-driven backends combining modern interfaces with
-                  structured engineering. Passionate about reliable systems,
-                  thoughtful typography, and practical AI.
-                </p>
-
-                <div className="hero-availability">
-                  <span>✦</span> TAMIL NADU, INDIA
-                </div>
-
-                <div className="hero-actions">
-                  <Button as={Link} to="/project" className="btn-gold-primary">
-                    View Projects <AiOutlineArrowRight />
-                  </Button>
-                  <Button as={Link} to="/resume" className="btn-blue-outline">
-                    <CgFileDocument /> Resume
-                  </Button>
-                </div>
-              </Col>
-
-              <Col lg={5} className="hero-editorial-right">
-                <div className="royal-emblem-box">
-                  <div className="royal-emblem-top">
-                    <span>✦ EDITION 2026</span>
-                    <span>B.TECH AI &amp; DS</span>
-                  </div>
-                  <p className="royal-emblem-title">
-                    Turning ideas and structured data into refined digital
-                    experiences.
-                  </p>
-                </div>
-
-                <div className="hero-metrics-stack">
-                  <div className="hero-metric-item">
-                    <div className="hero-metric-num">08+</div>
-                    <div className="hero-metric-label">
-                      Live Web Apps
-                      <br />
-                      Deployed
-                    </div>
-                  </div>
-                  <div className="hero-metric-item">
-                    <div className="hero-metric-num">40+</div>
-                    <div className="hero-metric-label">
-                      Open-Source PRs
-                      <br />
-                      &amp; Hackathons
-                    </div>
-                  </div>
-                  <div className="hero-metric-item">
-                    <div className="hero-metric-num">7.85</div>
-                    <div className="hero-metric-label">
-                      University CGPA
-                      <br />
-                      Takshashila (2023–27)
-                    </div>
-                  </div>
-                </div>
-              </Col>
-            </Row>
+            {featured.demoLink ? (
+              <a
+                href={featured.demoLink}
+                target="_blank"
+                rel="noreferrer"
+                className="ts-inline-link"
+              >
+                Open live site
+              </a>
+            ) : (
+              <a
+                href={featured.ghLink}
+                target="_blank"
+                rel="noreferrer"
+                className="ts-inline-link"
+              >
+                View source
+              </a>
+            )}
           </div>
-        </Container>
-      </Container>
+        </div>
+
+        <div className="other" aria-label="Switch featured project">
+          {miniatures.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setFeaturedId(item.id)}
+              title={`Preview ${item.title}`}
+              className={`ts-pin-thumb ${item.id === featured.id ? "active" : ""}`}
+            >
+              <img src={item.imgPath} alt={item.title} />
+            </button>
+          ))}
+        </div>
+      </section>
 
       <Home2 />
-    </section>
+    </main>
   );
 }
 

@@ -1,56 +1,38 @@
 import React from "react";
-import Card from "react-bootstrap/Card";
-import Button from "react-bootstrap/Button";
-import { CgWebsite } from "react-icons/cg";
-import { BsGithub } from "react-icons/bs";
 
 function ProjectCards(props) {
   return (
-    <Card className="project-card-view">
-      <div className="project-img-wrapper">
-        <Card.Img variant="top" src={props.imgPath} alt={props.title} />
+    <article className="ts-project-item">
+      <div className="ts-plate">
+        <img src={props.imgPath} alt={props.title} />
       </div>
-      <Card.Body className="project-card-body">
-        {props.index && (
-          <div className="project-card-index">{props.index}</div>
-        )}
-        <Card.Title className="project-card-title">{props.title}</Card.Title>
-        {props.tags && props.tags.length > 0 && (
-          <div className="project-tags">
-            {props.tags.map((tag) => (
-              <span key={tag} className="project-tag">
-                {tag}
-              </span>
-            ))}
-          </div>
-        )}
-        <Card.Text className="project-card-desc">
-          {props.description}
-        </Card.Text>
-        <div className="project-card-actions">
-          <Button
-            variant="primary"
-            href={props.ghLink}
+      <h2 className="ts-project-item-title">{props.title}</h2>
+      <div className="ts-project-item-stack">
+        {props.tags ? props.tags.join(" · ") : ""}
+      </div>
+      <p className="ts-project-item-desc">{props.description}</p>
+      <div className="ts-index-actions">
+        <a
+          href={props.ghLink}
+          target="_blank"
+          rel="noreferrer"
+          className="ts-btn ts-btn-ghost"
+        >
+          GitHub Source
+        </a>
+        {!props.isBlog && props.demoLink && (
+          <a
+            href={props.demoLink}
             target="_blank"
             rel="noreferrer"
+            className="ts-btn"
           >
-            <BsGithub />
-            Source
-          </Button>
-          {!props.isBlog && props.demoLink && (
-            <Button
-              className="btn-demo"
-              href={props.demoLink}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <CgWebsite />
-              Live Demo
-            </Button>
-          )}
-        </div>
-      </Card.Body>
-    </Card>
+            Live Demo
+          </a>
+        )}
+      </div>
+    </article>
   );
 }
+
 export default ProjectCards;

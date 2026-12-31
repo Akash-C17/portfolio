@@ -1,375 +1,385 @@
-import React from "react";
-import { Container, Row, Col } from "react-bootstrap";
+import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import projectHub from "../../Assets/Projects/projecthub.png";
-import foodMenu3d from "../../Assets/Projects/3d-foodmenu.png";
-import textGlyph from "../../Assets/Projects/text-glyph.png";
-import nammaDakshin from "../../Assets/Projects/namma-dakshin.png";
-import sampleEcom from "../../Assets/Projects/sample-ecom.png";
-import travelGuideTn from "../../Assets/Projects/travelguide-tn.png";
 import {
-  AiOutlineArrowRight,
-  AiOutlineSearch,
-  AiOutlineBulb,
-  AiOutlineEdit,
-  AiOutlineCode,
-  AiOutlineSend,
-  AiOutlineMail,
-  AiOutlineEnvironment,
-  AiFillGithub,
-} from "react-icons/ai";
-import { FaLinkedinIn } from "react-icons/fa";
+  CATEGORIES,
+  CORE_STACK,
+  OPEN_SOURCE_HIGHLIGHTS,
+  PROJECTS,
+} from "../../data/portfolioData";
 
-const selectedProjects = [
+const AXIS_PAIRS = [
   {
-    num: "01",
-    title: "MERGEFORGE (PROJECTHUB)",
-    sub: "3D OPEN-SOURCE ENGINEERING HUB",
-    img: projectHub,
-    url: "https://akash-c17.github.io/projecthub/",
+    id: "spatial",
+    label: "3D & Spatial Web",
+    heading: "Two approaches to 3D on the web.",
+    copy: "MergeForge maps 99 open-source repositories onto a 3D Fibonacci node sphere for quick issue discovery, while Hearth & Table models an interactive page-turning menu in React Three Fiber.",
+    left: PROJECTS[0],
+    right: PROJECTS[1],
   },
   {
-    num: "02",
-    title: "HEARTH & TABLE 3D",
-    sub: "THREE.JS INTERACTIVE MENU",
-    img: foodMenu3d,
-    url: "https://akash-c17.github.io/3d_foodmenu/",
+    id: "commerce",
+    label: "Full-Stack & Storefronts",
+    heading: "Regional commerce built for speed.",
+    copy: "Namma Dakshin runs multi-step React dining orders and branch maps, while BazaarKart delivers an Indian storefront with zero runtime framework dependencies.",
+    left: PROJECTS[3],
+    right: PROJECTS[4],
   },
   {
-    num: "03",
-    title: "FLOWERYTEXT STUDIO",
-    sub: "GENERATIVE TYPOGRAPHY ART",
-    img: textGlyph,
-    url: "https://akash-c17.github.io/text-glyph/",
+    id: "ai",
+    label: "AI & Decision Systems",
+    heading: "Explainable models and product prioritization.",
+    copy: "EchoLV-XAI pairs cardiac U-Net++ segmentation with Grad-CAM and SHAP attributions, while PRIORA AI structures product trade-offs with ROI scoring.",
+    left: PROJECTS[5],
+    right: PROJECTS[6],
   },
-  {
-    num: "04",
-    title: "NAMMA DAKSHIN",
-    sub: "RESTAURANT & ORDERING PLATFORM",
-    img: nammaDakshin,
-    url: "https://akash-c17.github.io/namma-dakshin/",
-  },
-  {
-    num: "05",
-    title: "BAZAARKART.IN",
-    sub: "E-COMMERCE STOREFRONT",
-    img: sampleEcom,
-    url: "https://akash-c17.github.io/sample_e-com/",
-  },
-  {
-    num: "06",
-    title: "TAMILNADU GUIDE",
-    sub: "HERITAGE & TOURISM APP",
-    img: travelGuideTn,
-    url: "https://akash-c17.github.io/travelguide-tn/",
-  },
-];
-
-const coreSkills = [
-  "Python",
-  "SQL",
-  "JavaScript",
-  "TypeScript",
-  "React.js",
-  "Next.js",
-  "Three.js",
-  "Node.js",
-  "Express.js",
-  "PostgreSQL",
-  "MongoDB",
-  "Supabase",
-  "Redis",
-  "PyTorch",
-  "Tailwind CSS",
-  "Docker",
-  "GitHub Actions",
-  "AWS",
 ];
 
 function Home2() {
+  const [seqId, setSeqId] = useState(PROJECTS[0].id);
+  const [axisId, setAxisId] = useState(AXIS_PAIRS[0].id);
+  const [indexCat, setIndexCat] = useState("All");
+  const [indexQuery, setIndexQuery] = useState("");
+
+  const seqItem = PROJECTS.find((p) => p.id === seqId) || PROJECTS[0];
+  const activeAxis = AXIS_PAIRS.find((a) => a.id === axisId) || AXIS_PAIRS[0];
+  const hearthItem = PROJECTS[1];
+  const echoItem = PROJECTS[5];
+
+  const filteredIndex = useMemo(() => {
+    const q = indexQuery.trim().toLowerCase();
+    return PROJECTS.filter((p) => {
+      if (indexCat !== "All" && p.category !== indexCat) return false;
+      if (
+        q &&
+        !p.title.toLowerCase().includes(q) &&
+        !p.stack.join(" ").toLowerCase().includes(q) &&
+        !p.description.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [indexCat, indexQuery]);
+
   return (
-    <div>
-      {/* Selected Projects Editorial Strip */}
-      <Container fluid className="editorial-section">
-        <Container>
-          <div className="editorial-section-bar">
-            <h2 className="editorial-heading">
-              SELECTED <span>PROJECTS</span>
+    <div className="ts-flow">
+      {/* Piece 2: Sequence — Selected Deployments */}
+      <section className="ts-band-paper" aria-label="Selected deployments">
+        <div className="ts-grid-piece piece-2">
+          <div className="records">
+            <h2 className="ts-heading" style={{ marginBottom: "1.5rem" }}>
+              Recent live deployments
             </h2>
-            <Link to="/project" className="editorial-view-link">
-              View All Projects <AiOutlineArrowRight />
-            </Link>
+            <div className="ts-seq-list">
+              {PROJECTS.slice(0, 5).map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setSeqId(item.id)}
+                  className={`ts-seq-row ${seqItem.id === item.id ? "active" : ""}`}
+                >
+                  <span className="ts-seq-title">{item.title}</span>
+                  <span className="ts-seq-meta">{item.stack.join(" · ")}</span>
+                  <span className="ts-seq-link">{item.year}</span>
+                </button>
+              ))}
+            </div>
           </div>
 
-          <Row className="g-4">
-            {selectedProjects.map((p) => (
-              <Col lg={4} md={6} key={p.num}>
+          <div className="work">
+            <div className="ts-plate">
+              <img src={seqItem.imgPath} alt={seqItem.title} />
+            </div>
+            <div className="ts-pinboard-caption">
+              <div>
+                <strong>{seqItem.title}</strong> ·{" "}
+                <span>{seqItem.description}</span>
+              </div>
+              {seqItem.demoLink ? (
                 <a
-                  href={p.url}
+                  href={seqItem.demoLink}
                   target="_blank"
                   rel="noreferrer"
-                  className="selected-project-card"
+                  className="ts-inline-link"
                 >
-                  <div className="selected-project-thumb">
-                    <img src={p.img} alt={p.title} />
-                  </div>
-                  <div className="selected-project-meta">
-                    <div className="selected-project-left">
-                      <span className="selected-project-num">{p.num}</span>
-                      <div>
-                        <div className="selected-project-title">{p.title}</div>
-                        <div className="selected-project-sub">{p.sub}</div>
-                      </div>
-                    </div>
-                    <span className="selected-project-arrow">
-                      <AiOutlineArrowRight />
-                    </span>
-                  </div>
+                  Open site
                 </a>
-              </Col>
-            ))}
-          </Row>
-        </Container>
-      </Container>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      </section>
 
-      {/* 3-Column Triptych: Education & Skills | Work Process | Royal Quote */}
-      <Container fluid className="editorial-triptych">
-        <Container>
-          <Row className="g-0">
-            <Col lg={5} className="triptych-col">
-              <h2 className="editorial-heading" style={{ marginBottom: "24px" }}>
-                EDUCATION &amp; <span>SKILLS</span>
-              </h2>
+      {/* Piece 3: Choice — Compare Two Views on One Axis (Swapped Deep Ground) */}
+      <section className="ts-band-deep" aria-label="Architecture comparisons">
+        <div className="ts-grid-piece piece-3">
+          <h2 className="heading ts-heading">{activeAxis.heading}</h2>
 
-              <div className="triptych-sublabel">Education &amp; Leadership</div>
-              <div className="edu-item">
-                <div>
-                  <div className="edu-degree">
-                    B.Tech Artificial Intelligence &amp; Data Science
-                  </div>
-                  <div className="edu-school">
-                    Takshashila University, Tindivanam
-                  </div>
-                </div>
-                <div className="edu-year">2023 – 2027</div>
+          <div className="context">
+            <div className="ts-choice-tabs" role="tablist" aria-label="Project comparison">
+              {AXIS_PAIRS.map((pair) => (
+                <button
+                  key={pair.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={axisId === pair.id}
+                  onClick={() => setAxisId(pair.id)}
+                  className={`ts-choice-btn ${axisId === pair.id ? "active" : ""}`}
+                >
+                  {pair.label}
+                </button>
+              ))}
+            </div>
+            <p className="ts-copy">{activeAxis.copy}</p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "1.25rem" }}>
+              <a
+                href={activeAxis.left.demoLink || activeAxis.left.ghLink}
+                target="_blank"
+                rel="noreferrer"
+                className="ts-btn"
+              >
+                Inspect {activeAxis.left.title}
+              </a>
+              <a
+                href={activeAxis.right.demoLink || activeAxis.right.ghLink}
+                target="_blank"
+                rel="noreferrer"
+                className="ts-btn ts-btn-ghost"
+              >
+                Inspect {activeAxis.right.title}
+              </a>
+            </div>
+          </div>
+
+          <div className="work">
+            <div className="ts-plate">
+              <img src={activeAxis.left.imgPath} alt={activeAxis.left.title} />
+            </div>
+            <div className="ts-pinboard-caption" style={{ color: "var(--deep-ink)" }}>
+              <strong style={{ color: "var(--deep-ink)" }}>{activeAxis.left.title}</strong>
+              <span style={{ color: "var(--deep-muted)" }}>{activeAxis.left.stack.slice(0, 3).join(" · ")}</span>
+            </div>
+          </div>
+
+          <div className="other">
+            <div className="ts-plate">
+              <img src={activeAxis.right.imgPath} alt={activeAxis.right.title} />
+            </div>
+            <div className="ts-pinboard-caption" style={{ color: "var(--deep-ink)" }}>
+              <strong style={{ color: "var(--deep-ink)" }}>{activeAxis.right.title}</strong>
+              <span style={{ color: "var(--deep-muted)" }}>{activeAxis.right.stack.slice(0, 3).join(" · ")}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Piece 4: Detail Plate on Paper */}
+      <section className="ts-band-paper" aria-label="Featured 3D study">
+        <div className="ts-grid-piece piece-4">
+          <div className="work">
+            <div className="ts-plate">
+              <img src={hearthItem.imgPath} alt="Hearth & Table 3D Menu" />
+            </div>
+          </div>
+          <div className="context">
+            <h2 className="ts-heading" style={{ fontSize: "clamp(1.5rem, 2.4vw, 2.2rem)", marginBottom: "0.65rem" }}>
+              Hearth &amp; Table 3D Menu
+            </h2>
+            <p className="ts-copy">
+              Built with React 19, TypeScript, and React Three Fiber. Visitors turn pages
+              between Starters, Mains, Desserts, Drinks, and Indian Kitchen directly on a
+              floating 3D book surface, deployed via GitHub Actions.
+            </p>
+            <div style={{ marginTop: "1rem", display: "flex", gap: "1rem" }}>
+              <a href={hearthItem.demoLink} target="_blank" rel="noreferrer" className="ts-inline-link">
+                Open 3D menu
+              </a>
+              <a href={hearthItem.ghLink} target="_blank" rel="noreferrer" className="ts-inline-link">
+                Read source
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Piece 5: New Context — AI Research & Open-Source Contributions (Deep Ground) */}
+      <section className="ts-band-deep" aria-label="Applied AI and open source">
+        <div className="ts-grid-piece piece-5">
+          <h2 className="heading ts-heading">
+            Applied AI &amp; open source.
+          </h2>
+          <div className="work ts-research-grid">
+            <div>
+              <div className="ts-plate">
+                <img src={echoItem.imgPath} alt="EchoLV-XAI Architecture" />
               </div>
-
-              <div className="edu-item" style={{ marginBottom: "28px" }}>
-                <div>
-                  <div className="edu-degree">
-                    President, AI &amp; Data Science Association
-                  </div>
-                  <div className="edu-school">
-                    Auristra 2026 &amp; SIH Lead Coordinator
-                  </div>
-                </div>
-                <div className="edu-year">LEAD</div>
+              <p className="ts-copy" style={{ marginTop: "1rem" }}>
+                EchoLV-XAI pairs U-Net / U-Net++ Left Ventricle segmentation with ResNet-18
+                classification, exposing Grad-CAM saliency maps and SHAP attributions for
+                clinical interpretability.
+              </p>
+              <div style={{ marginTop: "0.9rem" }}>
+                <a href={echoItem.ghLink} target="_blank" rel="noreferrer" className="ts-inline-link">
+                  Inspect EchoLV-XAI on GitHub
+                </a>
               </div>
+            </div>
 
-              <div className="triptych-sublabel">Core Stack</div>
-              <div className="editorial-skill-grid">
-                {coreSkills.map((skill) => (
-                  <span key={skill} className="editorial-skill-box">
-                    {skill}
-                  </span>
+            <div>
+              <div style={{ fontSize: "1.05rem", fontWeight: 600, marginBottom: "0.85rem" }}>
+                Recent Open-Source Contributions
+              </div>
+              <div className="ts-pr-list">
+                {OPEN_SOURCE_HIGHLIGHTS.map((pr) => (
+                  <div key={pr.repo} className="ts-pr-row">
+                    <div className="ts-pr-repo">{pr.repo}</div>
+                    <div style={{ color: "var(--deep-muted)", marginTop: "0.2rem" }}>
+                      {pr.note}
+                    </div>
+                  </div>
                 ))}
               </div>
-            </Col>
+            </div>
+          </div>
+        </div>
+      </section>
 
-            <Col lg={4} className="triptych-col">
-              <h2 className="editorial-heading" style={{ marginBottom: "24px" }}>
-                WORK <span>PROCESS</span>
-              </h2>
+      {/* Piece 6: Full Project Index on Paper */}
+      <section className="ts-band-paper" aria-label="Complete project directory">
+        <div className="ts-grid-piece piece-6">
+          <div className="records">
+            <h2 className="ts-heading" style={{ marginBottom: "1.25rem" }}>
+              Project directory
+            </h2>
 
-              <div className="process-step">
-                <div className="process-num">01</div>
-                <div className="process-icon">
-                  <AiOutlineSearch />
-                </div>
-                <div>
-                  <div className="process-title">Discover</div>
-                  <p className="process-desc">
-                    Understanding project goals, user journeys, and structured
-                    data requirements.
-                  </p>
-                </div>
+            <div className="ts-index-controls">
+              <div className="ts-filter-row">
+                {CATEGORIES.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setIndexCat(cat)}
+                    className={`ts-filter-pill ${indexCat === cat ? "active" : ""}`}
+                  >
+                    {cat}
+                  </button>
+                ))}
               </div>
+              <input
+                type="search"
+                value={indexQuery}
+                onChange={(e) => setIndexQuery(e.target.value)}
+                placeholder="Filter by name or stack"
+                aria-label="Filter projects by name or stack"
+                className="ts-search-input"
+              />
+            </div>
 
-              <div className="process-step">
-                <div className="process-num">02</div>
-                <div className="process-icon">
-                  <AiOutlineBulb />
+            <div className="ts-index-table">
+              {filteredIndex.map((p) => (
+                <div key={p.id} className="ts-index-row">
+                  <div>
+                    <strong style={{ fontSize: "1.05rem" }}>{p.title}</strong>
+                    <div style={{ fontSize: "0.84rem", color: "var(--ink-muted)" }}>
+                      {p.category}
+                    </div>
+                  </div>
+                  <div style={{ fontSize: "0.9rem", color: "var(--ink-muted)" }}>
+                    {p.stack.join(" · ")}
+                  </div>
+                  <div style={{ fontSize: "0.92rem", color: "var(--ink-muted)" }}>
+                    {p.subtitle}
+                  </div>
+                  <div className="ts-index-actions">
+                    <a
+                      href={p.ghLink}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="ts-inline-link"
+                    >
+                      Source
+                    </a>
+                    {p.demoLink && (
+                      <a
+                        href={p.demoLink}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="ts-inline-link"
+                      >
+                        Live demo
+                      </a>
+                    )}
+                  </div>
                 </div>
-                <div>
-                  <div className="process-title">Architect</div>
-                  <p className="process-desc">
-                    Designing relational schemas, REST APIs, and clean component
-                    hierarchies.
-                  </p>
-                </div>
-              </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
 
-              <div className="process-step">
-                <div className="process-num">03</div>
-                <div className="process-icon">
-                  <AiOutlineEdit />
-                </div>
-                <div>
-                  <div className="process-title">Interface</div>
-                  <p className="process-desc">
-                    Crafting responsive, high-contrast UI in React.js and
-                    Tailwind CSS.
-                  </p>
-                </div>
-              </div>
+      {/* Piece 7: Role, Leadership & Technical Stack */}
+      <section className="ts-band-paper" style={{ paddingTop: 0 }} aria-label="Role and technical stack">
+        <div className="ts-grid-piece piece-7">
+          <div className="work">
+            <h2 className="ts-heading" style={{ fontSize: "clamp(1.4rem, 2.2vw, 2rem)", marginBottom: "0.75rem" }}>
+              Engineering &amp; Leadership
+            </h2>
+            <p className="ts-copy">
+              <strong>B.Tech Artificial Intelligence &amp; Data Science</strong>
+              <br />
+              Takshashila University, Tindivanam (2023–2027 · CGPA 7.85/10)
+            </p>
+            <p className="ts-copy" style={{ marginTop: "0.9rem" }}>
+              <strong>President, AI &amp; Data Science Association</strong>
+              <br />
+              Organizer for Auristra 2026 &amp; TU 24-Hour Hackathon, and Lead Coordinator
+              for Smart India Hackathon (SIH).
+            </p>
+          </div>
 
-              <div className="process-step">
-                <div className="process-num">04</div>
-                <div className="process-icon">
-                  <AiOutlineCode />
-                </div>
-                <div>
-                  <div className="process-title">Engineer</div>
-                  <p className="process-desc">
-                    Building fast, reliable backends with Python, Node.js,
-                    PostgreSQL, and Redis.
-                  </p>
-                </div>
-              </div>
-
-              <div className="process-step">
-                <div className="process-num">05</div>
-                <div className="process-icon">
-                  <AiOutlineSend />
-                </div>
-                <div>
-                  <div className="process-title">Deliver</div>
-                  <p className="process-desc">
-                    Automating builds and deploying smoothly via GitHub Actions
-                    and Vercel.
-                  </p>
-                </div>
-              </div>
-            </Col>
-
-            <Col lg={3} className="triptych-col royal-quote-panel">
-              <div>
-                <div className="royal-quote-mark">“</div>
-                <p className="royal-quote-text">
-                  Great engineering is not just how clean the interface looks,
-                  but how reliably the data and architecture perform beneath it.
-                </p>
-                <div className="royal-quote-sig">Akash</div>
-              </div>
-
-              <div className="royal-quote-footer">
-                Let’s build something
-                <br />
-                impactful together.
-                <div style={{ marginTop: "8px", fontSize: "1rem" }}>✦</div>
-              </div>
-            </Col>
-          </Row>
-        </Container>
-      </Container>
-
-      {/* Let's Work Together / Contact */}
-      <Container fluid className="contact-editorial-section">
-        <Container>
-          <Row className="align-items-center g-4">
-            <Col lg={4} className="text-start">
-              <h2 className="contact-display-title">
-                LET’S WORK
-                <br />
-                <span style={{ color: "#d4af37" }}>TOGETHER</span>
-              </h2>
-              <p style={{ color: "#9ca3af", fontSize: "0.9rem", lineHeight: 1.65 }}>
-                Open for software internships, full-stack engineering roles, and
-                AI/Data collaborations.
-              </p>
-              <a
-                href="mailto:cakashpvt@gmail.com"
-                className="editorial-view-link"
-                style={{ color: "#d4af37", marginTop: "6px" }}
-              >
-                <AiOutlineArrowRight /> Available for Collaboration
-              </a>
-            </Col>
-
-            <Col lg={4}>
-              <a
-                href="mailto:cakashpvt@gmail.com"
-                className="contact-list-row"
-              >
-                <span className="contact-list-icon">
-                  <AiOutlineMail />
+          <div className="context">
+            <h2 className="ts-heading" style={{ fontSize: "clamp(1.4rem, 2.2vw, 2rem)" }}>
+              Core Stack
+            </h2>
+            <div className="ts-stack-list">
+              {CORE_STACK.map((tech) => (
+                <span key={tech} className="ts-stack-item">
+                  {tech}
                 </span>
-                <span>cakashpvt@gmail.com</span>
-              </a>
-              <a
-                href="https://github.com/Akash-C17"
-                target="_blank"
-                rel="noreferrer"
-                className="contact-list-row"
-              >
-                <span className="contact-list-icon">
-                  <AiFillGithub />
-                </span>
-                <span>github.com/Akash-C17</span>
-              </a>
-              <a
-                href="https://www.linkedin.com/in/akashcdaeng"
-                target="_blank"
-                rel="noreferrer"
-                className="contact-list-row"
-              >
-                <span className="contact-list-icon">
-                  <FaLinkedinIn />
-                </span>
-                <span>linkedin.com/in/akashcdaeng</span>
-              </a>
-              <div className="contact-list-row" style={{ cursor: "default" }}>
-                <span className="contact-list-icon">
-                  <AiOutlineEnvironment />
-                </span>
-                <span>Tamil Nadu, India</span>
-              </div>
-            </Col>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
 
-            <Col lg={4}>
-              <div className="contact-terminal-card">
-                <div className="triptych-sublabel" style={{ marginBottom: "10px" }}>
-                  ✦ Direct Inquiry
-                </div>
-                <div className="contact-terminal-title">
-                  ENGINEERING
-                  <br />
-                  <span>DIGITAL</span>
-                  <br />
-                  EXPERIENCES
-                </div>
-                <p
-                  style={{
-                    color: "#9ca3af",
-                    fontSize: "0.84rem",
-                    marginBottom: "18px",
-                    lineHeight: 1.6,
-                  }}
-                >
-                  Reach out directly via Gmail for project discussions,
-                  hackathons, or engineering opportunities.
-                </p>
-                <a
-                  href="mailto:cakashpvt@gmail.com"
-                  className="btn btn-gold-primary"
-                >
-                  Send Email <AiOutlineArrowRight />
-                </a>
-              </div>
-            </Col>
-          </Row>
-        </Container>
-      </Container>
+      {/* Piece 9: Closing Enquiry (Deep Ground) */}
+      <section className="ts-band-deep" aria-label="Contact and next steps">
+        <div className="ts-grid-piece piece-9">
+          <h2 className="heading ts-heading">
+            Let’s build software together.
+          </h2>
+          <p className="context ts-copy">
+            Based in Tamil Nadu, India. Write directly for internships, full-stack
+            product builds, or applied machine learning work.
+          </p>
+          <div className="action">
+            <a href="mailto:cakashpvt@gmail.com" className="ts-btn">
+              Email cakashpvt@gmail.com
+            </a>
+            <Link to="/resume" className="ts-btn ts-btn-ghost">
+              Read resume
+            </Link>
+            <a
+              href="https://www.linkedin.com/in/akashcdaeng"
+              target="_blank"
+              rel="noreferrer"
+              className="ts-btn ts-btn-ghost"
+            >
+              LinkedIn
+            </a>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
