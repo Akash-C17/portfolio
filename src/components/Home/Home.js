@@ -101,7 +101,13 @@ function Home() {
     <main id="main-content">
       <section className="fd-mindly-hero">
         <div className="fd-container">
-          <div className="fd-mindly-intro fd-hero-reveal">
+          <div className="fd-wireframe-frame">
+            <span className="fd-crosshair fd-ch-tl" aria-hidden="true" />
+            <span className="fd-crosshair fd-ch-tr" aria-hidden="true" />
+            <span className="fd-crosshair fd-ch-bl" aria-hidden="true" />
+            <span className="fd-crosshair fd-ch-br" aria-hidden="true" />
+
+            <div className="fd-mindly-intro fd-hero-reveal">
             <h1 className="fd-mindly-h1">
               Clearer systems
               <br />
@@ -125,6 +131,9 @@ function Home() {
             className="fd-orbital-stage"
             style={{ "--hero-p": 0 }}
           >
+            <div className="fd-hero-watermark" aria-hidden="true">
+              AKASH
+            </div>
             <svg
               className="fd-orbital-arcs"
               viewBox="0 0 1120 460"
@@ -209,6 +218,7 @@ function Home() {
                 </button>
               ))}
             </div>
+          </div>
           </div>
         </div>
       </section>

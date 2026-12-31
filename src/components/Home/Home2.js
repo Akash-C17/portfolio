@@ -8,6 +8,7 @@ import {
   STACK_GROUPS,
 } from "../../data/portfolioData";
 import CreativeBench from "./CreativeBench";
+import ExperimentalWheel from "../ExperimentalWheel";
 
 const DISCIPLINES = [
   {
@@ -98,13 +99,14 @@ function Home2({ onInspect }) {
     [selectedDiscipline]
   );
 
-  const disciplineProjects = useMemo(
-    () =>
-      activeDiscipline.pairIds
-        .map((id) => PROJECTS.find((project) => project.id === id))
-        .filter(Boolean),
-    [activeDiscipline]
-  );
+  const disciplineProjects = useMemo(() => {
+    const matching = PROJECTS.filter((p) => p.category === selectedDiscipline);
+    const others = PROJECTS.filter((p) => p.category !== selectedDiscipline).slice(
+      0,
+      Math.max(0, 7 - matching.length)
+    );
+    return [...matching, ...others];
+  }, [selectedDiscipline]);
 
   const echoProject = useMemo(
     () => PROJECTS.find((project) => project.id === "echolv-xai"),
@@ -182,75 +184,21 @@ function Home2({ onInspect }) {
               ))}
             </div>
 
-            <div className="fd-explorer-grid">
-              {disciplineProjects.map((project) => (
-                <article key={project.id} className="fd-compare-card">
-                  <div className="fd-compare-media">
-                    <img
-                      src={project.imgPath}
-                      width={1280}
-                      height={800}
-                      alt={`${project.title} preview`}
-                      loading="lazy"
-                    />
-                  </div>
-                  <div className="fd-compare-body">
-                    <div className="fd-meta-line">
-                      {project.category} — {project.year}
-                    </div>
-                    <h3 className="fd-h3" translate="no">
-                      {project.title}
-                    </h3>
-                    <p className="fd-project-subtitle">{project.subtitle}</p>
-                    <p className="fd-copy">{project.architecture || project.description}</p>
-                    <div className="fd-stack-list">
-                      {project.stack.map((tech) => (
-                        <span key={tech} className="fd-tag" translate="no">
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-                    <div className="fd-actions">
-                      {project.demoLink && (
-                        <a
-                          href={project.demoLink}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="fd-btn fd-btn-primary fd-btn-sm"
-                        >
-                          Open Live Site
-                        </a>
-                      )}
-                      <button
-                        type="button"
-                        className="fd-btn fd-btn-secondary fd-btn-sm"
-                        onClick={() => onInspect(project.id)}
-                      >
-                        Case Study
-                      </button>
-                      <a
-                        href={project.ghLink}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="fd-btn fd-btn-secondary fd-btn-sm"
-                      >
-                        Read Source
-                      </a>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
+            <ExperimentalWheel
+              key={selectedDiscipline}
+              projects={disciplineProjects}
+              onInspect={onInspect}
+            />
 
             <div className="fd-archive-bridge">
               <p className="fd-copy">
-                Viewing 2 highlights from {selectedDiscipline}. Open the Projects directory to search and filter all {PROJECTS.length} shipped builds.
+                Rotate or click any wedge above to inspect builds led by {selectedDiscipline}, or explore the full interactive arch and filterable catalog.
               </p>
               <Link
                 to={`/project?category=${encodeURIComponent(selectedDiscipline)}`}
                 className="fd-btn fd-btn-primary fd-btn-sm"
               >
-                Browse All {PROJECTS.length} Projects
+                Open Projects Lab ({PROJECTS.length})
               </Link>
             </div>
           </div>

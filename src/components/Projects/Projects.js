@@ -2,19 +2,30 @@ import React, { useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import ProjectCards from "./ProjectCards";
 import ProjectDrawer from "./ProjectDrawer";
+import RadialArchShowcase from "./RadialArchShowcase";
+import PerspectiveStack from "./PerspectiveStack";
 import { useScrollReveal } from "../../hooks/useScrollReveal";
 import { CATEGORIES, PROJECTS } from "../../data/portfolioData";
+
+const VIEWS = [
+  { id: "stack", label: "3D Stack" },
+  { id: "arch", label: "Orbital Arch" },
+  { id: "deck", label: "Fanned Deck" },
+  { id: "grid", label: "Filter Grid" },
+];
 
 function Projects() {
   const [searchParams, setSearchParams] = useSearchParams();
   const searchInputRef = useRef(null);
 
+  const rawView = searchParams.get("view");
+  const activeView = VIEWS.some((v) => v.id === rawView) ? rawView : "stack";
   const rawCategory = searchParams.get("category");
   const selectedCategory = CATEGORIES.includes(rawCategory) ? rawCategory : "All";
   const query = searchParams.get("q") || "";
   const activeProjectId = searchParams.get("project");
 
-  useScrollReveal(`${selectedCategory}|${query}`);
+  useScrollReveal(`${activeView}|${selectedCategory}|${query}`);
 
   useEffect(() => {
     const handleShortcut = (event) => {
@@ -79,10 +90,28 @@ function Projects() {
     <main id="main-content">
       <section className="fd-page-head">
         <div className="fd-container">
-          <h1 className="fd-h1">All Engineering Work and Experiments</h1>
-          <p className="fd-lead" style={{ marginBottom: 0 }}>
-            Complete directory of 11 shipped web applications, interactive 3D canvases, and applied machine-learning tools across GitHub and GitHub Pages.
-          </p>
+          <div className="fd-section-head" style={{ marginBottom: 0 }}>
+            <div>
+              <h1 className="fd-h1">Projects &amp; Archive</h1>
+              <p className="fd-lead" style={{ marginBottom: 0 }}>
+                Explore 11 shipped web apps, 3D WebGL experiments, and applied ML tools through an orbital carousel, wireframe card deck, or searchable matrix.
+              </p>
+            </div>
+            <div className="fd-pill-row" role="tablist" aria-label="Archive View Modes">
+              {VIEWS.map((view) => (
+                <button
+                  key={view.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeView === view.id}
+                  className={`fd-pill ${activeView === view.id ? "is-active" : ""}`}
+                  onClick={() => updateParam("view", view.id, "stack")}
+                >
+                  {view.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -139,6 +168,47 @@ function Projects() {
               >
                 Reset Filters
               </button>
+            </div>
+          ) : activeView === "stack" ? (
+            <PerspectiveStack
+              projects={filtered}
+              onInspect={openProject}
+              onSwitchGrid={() => updateParam("view", "grid", "stack")}
+            />
+          ) : activeView === "arch" ? (
+            <RadialArchShowcase projects={filtered} onInspect={openProject} />
+          ) : activeView === "deck" ? (
+            <div className="fd-wireframe-deck-box">
+              <span className="fd-crosshair fd-ch-tl" aria-hidden="true" />
+              <span className="fd-crosshair fd-ch-tr" aria-hidden="true" />
+              <span className="fd-crosshair fd-ch-bl" aria-hidden="true" />
+              <span className="fd-crosshair fd-ch-br" aria-hidden="true" />
+              <div className="fd-deck-watermark" aria-hidden="true">
+                AKASH // 2026
+              </div>
+              <div className="fd-fanned-deck">
+                {filtered.map((project, idx) => (
+                  <button
+                    key={project.id}
+                    type="button"
+                    className="fd-fan-card"
+                    style={{ "--fan-tilt": `${(idx % 2 === 0 ? -1 : 1) * (1.8 + (idx % 3) * 1.1)}deg` }}
+                    onClick={() => openProject(project.id)}
+                  >
+                    <img
+                      src={project.imgPath}
+                      width={1280}
+                      height={800}
+                      alt={`${project.title} preview`}
+                      loading="lazy"
+                    />
+                    <span className="fd-fan-meta">
+                      <strong translate="no">{project.title}</strong>
+                      <span>{project.category}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
           ) : (
             <div className="fd-archive-grid">
