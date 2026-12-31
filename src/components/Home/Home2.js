@@ -8,6 +8,7 @@ import {
   STACK_GROUPS,
 } from "../../data/portfolioData";
 import ProjectCards from "../Projects/ProjectCards";
+import CreativeBench from "./CreativeBench";
 
 const DISCIPLINES = [
   {
@@ -371,6 +372,8 @@ function Home2({ onInspect }) {
           )}
         </div>
       </section>
+
+      <CreativeBench />
 
       <section className="fd-band-navy" aria-labelledby="oss-heading">
         <div className="fd-container">
