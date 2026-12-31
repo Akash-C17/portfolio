@@ -2,20 +2,20 @@
 
 :root {
   --fd-white: #ffffff;
-  --fd-ice: #f3f6fb;
-  --fd-ice-alt: #eaf0f8;
-  --fd-navy: #0c182e;
-  --fd-navy-soft: #142442;
-  --fd-slate: #435069;
-  --fd-slate-muted: #5a677e;
-  --fd-gold: #b07d12;
-  --fd-gold-ink: #845a07;
-  --fd-gold-dark: #e0b84c;
-  --fd-cobalt: #1b49a8;
-  --fd-cobalt-hover: #143986;
+  --fd-ice: #f6f4fa;
+  --fd-ice-alt: #ede9f5;
+  --fd-navy: #17122b;
+  --fd-navy-soft: #221b3f;
+  --fd-slate: #4c4661;
+  --fd-slate-muted: #655e7a;
+  --fd-gold: #a87b23;
+  --fd-gold-ink: #7a560f;
+  --fd-gold-dark: #e4bf62;
+  --fd-cobalt: #42307d;
+  --fd-cobalt-hover: #322363;
 
-  --fd-line: rgba(12, 24, 46, 0.11);
-  --fd-line-strong: rgba(12, 24, 46, 0.22);
+  --fd-line: rgba(23, 18, 43, 0.11);
+  --fd-line-strong: rgba(23, 18, 43, 0.22);
   --fd-line-dark: rgba(255, 255, 255, 0.14);
   --fd-line-dark-strong: rgba(255, 255, 255, 0.28);
 
@@ -86,7 +86,7 @@
 .fd-stage-tab,
 .fd-nav a {
   touch-action: manipulation;
-  -webkit-tap-highlight-color: rgba(27, 73, 168, 0.14);
+  -webkit-tap-highlight-color: rgba(168, 123, 35, 0.16);
 }
 
 .fd-app a:focus-visible,
@@ -253,7 +253,7 @@
 }
 
 .fd-band-navy .fd-lead {
-  color: #cbd5e6;
+  color: #dbd6ea;
 }
 
 .fd-copy {
@@ -266,7 +266,7 @@
 }
 
 .fd-band-navy .fd-copy {
-  color: #cbd5e6;
+  color: #dbd6ea;
 }
 
 /* Buttons */
@@ -606,7 +606,7 @@
 .fd-band-navy .fd-tag {
   background-color: var(--fd-navy-soft);
   border-color: var(--fd-line-dark);
-  color: #e6ecf5;
+  color: #ece9f6;
 }
 
 .fd-compare-body .fd-actions {
@@ -659,8 +659,8 @@
 }
 
 .fd-project-card:hover {
-  border-color: var(--fd-cobalt);
-  box-shadow: 0 10px 26px rgba(12, 24, 46, 0.06);
+  border-color: var(--fd-gold);
+  box-shadow: 0 10px 26px rgba(23, 18, 43, 0.06);
 }
 
 .fd-project-media {
@@ -751,7 +751,7 @@
 
 .fd-pr-note {
   font-size: 0.9375rem;
-  color: #dce4f0;
+  color: #e2ddf0;
   overflow-wrap: anywhere;
 }
 
@@ -850,7 +850,7 @@
 .fd-resume-frame .react-pdf__Page canvas {
   max-width: 100%;
   height: auto !important;
-  box-shadow: 0 8px 24px rgba(12, 24, 46, 0.08);
+  box-shadow: 0 8px 24px rgba(23, 18, 43, 0.08);
 }
 
 /* Footer */
@@ -1038,7 +1038,7 @@
 
 .fd-pipeline-detail {
   font-size: 0.875rem;
-  color: #e6ecf5;
+  color: #ece9f6;
 }
 
 /* Interactive Stack Matrix */
@@ -1106,7 +1106,7 @@
   position: fixed;
   inset: 0;
   z-index: 80;
-  background-color: rgba(12, 24, 46, 0.52);
+  background-color: rgba(23, 18, 43, 0.54);
   backdrop-filter: blur(4px);
   display: flex;
   justify-content: flex-end;
@@ -1123,7 +1123,7 @@
   flex-direction: column;
   overflow-y: auto;
   overscroll-behavior: contain;
-  box-shadow: -16px 0 44px rgba(12, 24, 46, 0.18);
+  box-shadow: -16px 0 44px rgba(23, 18, 43, 0.18);
 }
 
 .fd-drawer-head {

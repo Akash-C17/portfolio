@@ -80,8 +80,8 @@ function HeroCanvas() {
             const alpha = (1 - dist / maxDist) * (nearPointer ? 0.16 : 0.065);
             ctx.strokeStyle =
               a.gold && nearPointer
-                ? `rgba(176, 125, 18, ${alpha * 1.4})`
-                : `rgba(27, 73, 168, ${alpha})`;
+                ? `rgba(168, 123, 35, ${alpha * 1.45})`
+                : `rgba(66, 48, 125, ${alpha})`;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
@@ -91,11 +91,11 @@ function HeroCanvas() {
 
         ctx.fillStyle = a.gold
           ? nearPointer
-            ? "rgba(176, 125, 18, 0.55)"
-            : "rgba(176, 125, 18, 0.22)"
+            ? "rgba(168, 123, 35, 0.58)"
+            : "rgba(168, 123, 35, 0.24)"
           : nearPointer
-          ? "rgba(27, 73, 168, 0.42)"
-          : "rgba(12, 24, 46, 0.14)";
+          ? "rgba(66, 48, 125, 0.42)"
+          : "rgba(23, 18, 43, 0.14)";
         ctx.beginPath();
         ctx.arc(a.x, a.y, nearPointer ? 2.4 : 1.7, 0, Math.PI * 2);
         ctx.fill();
