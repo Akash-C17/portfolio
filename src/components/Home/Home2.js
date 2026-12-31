@@ -1,6 +1,9 @@
 import React from "react";
 import { Container, Row, Col } from "react-bootstrap";
 import { Link } from "react-router-dom";
+import projectHub from "../../Assets/Projects/projecthub.png";
+import foodMenu3d from "../../Assets/Projects/3d-foodmenu.png";
+import textGlyph from "../../Assets/Projects/text-glyph.png";
 import nammaDakshin from "../../Assets/Projects/namma-dakshin.png";
 import sampleEcom from "../../Assets/Projects/sample-ecom.png";
 import travelGuideTn from "../../Assets/Projects/travelguide-tn.png";
@@ -20,20 +23,41 @@ import { FaLinkedinIn } from "react-icons/fa";
 const selectedProjects = [
   {
     num: "01",
+    title: "MERGEFORGE (PROJECTHUB)",
+    sub: "3D OPEN-SOURCE ENGINEERING HUB",
+    img: projectHub,
+    url: "https://akash-c17.github.io/projecthub/",
+  },
+  {
+    num: "02",
+    title: "HEARTH & TABLE 3D",
+    sub: "THREE.JS INTERACTIVE MENU",
+    img: foodMenu3d,
+    url: "https://akash-c17.github.io/3d_foodmenu/",
+  },
+  {
+    num: "03",
+    title: "FLOWERYTEXT STUDIO",
+    sub: "GENERATIVE TYPOGRAPHY ART",
+    img: textGlyph,
+    url: "https://akash-c17.github.io/text-glyph/",
+  },
+  {
+    num: "04",
     title: "NAMMA DAKSHIN",
     sub: "RESTAURANT & ORDERING PLATFORM",
     img: nammaDakshin,
     url: "https://akash-c17.github.io/namma-dakshin/",
   },
   {
-    num: "02",
+    num: "05",
     title: "BAZAARKART.IN",
     sub: "E-COMMERCE STOREFRONT",
     img: sampleEcom,
     url: "https://akash-c17.github.io/sample_e-com/",
   },
   {
-    num: "03",
+    num: "06",
     title: "TAMILNADU GUIDE",
     sub: "HERITAGE & TOURISM APP",
     img: travelGuideTn,
@@ -45,13 +69,17 @@ const coreSkills = [
   "Python",
   "SQL",
   "JavaScript",
+  "TypeScript",
   "React.js",
+  "Next.js",
+  "Three.js",
   "Node.js",
   "Express.js",
   "PostgreSQL",
   "MongoDB",
   "Supabase",
   "Redis",
+  "PyTorch",
   "Tailwind CSS",
   "Docker",
   "GitHub Actions",

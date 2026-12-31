@@ -878,7 +878,41 @@ button:focus {
 .project-subheading {
   color: #9ca3af;
   font-size: 0.96rem;
-  margin-bottom: 36px;
+  margin-bottom: 24px;
+}
+
+.project-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 32px;
+}
+
+.project-filter-btn {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-hairline);
+  color: #cbd5e1;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 8px 16px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.project-filter-btn:hover {
+  border-color: var(--royal-gold);
+  color: var(--royal-gold-light);
+}
+
+.project-filter-btn.active {
+  background-color: var(--royal-gold);
+  border-color: var(--royal-gold);
+  color: #060608;
+  font-weight: 700;
 }
 
 .project-card {

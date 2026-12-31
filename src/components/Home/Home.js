@@ -65,7 +65,7 @@ function Home() {
 
                 <div className="hero-metrics-stack">
                   <div className="hero-metric-item">
-                    <div className="hero-metric-num">03</div>
+                    <div className="hero-metric-num">08+</div>
                     <div className="hero-metric-label">
                       Live Web Apps
                       <br />
@@ -73,11 +73,11 @@ function Home() {
                     </div>
                   </div>
                   <div className="hero-metric-item">
-                    <div className="hero-metric-num">05+</div>
+                    <div className="hero-metric-num">40+</div>
                     <div className="hero-metric-label">
-                      Hackathons &amp;
+                      Open-Source PRs
                       <br />
-                      Symposiums
+                      &amp; Hackathons
                     </div>
                   </div>
                   <div className="hero-metric-item">

@@ -8,8 +8,12 @@ import {
   SiHtml5,
   SiCss3,
   SiGithubactions,
+  SiPytorch,
+  SiThreedotjs,
 } from "react-icons/si";
 import Javascript from "../../Assets/TechIcons/Javascript.svg";
+import Typescript from "../../Assets/TechIcons/Typescript.svg";
+import NextIcon from "../../Assets/TechIcons/Next.svg";
 import Node from "../../Assets/TechIcons/Node.svg";
 import ReactIcon from "../../Assets/TechIcons/React.svg";
 import Python from "../../Assets/TechIcons/Python.svg";
@@ -37,6 +41,10 @@ function Techstack() {
         <div className="tech-icons-text">JavaScript</div>
       </Col>
       <Col xs={4} md={2} className="tech-icons">
+        <img src={Typescript} alt="TypeScript" />
+        <div className="tech-icons-text">TypeScript</div>
+      </Col>
+      <Col xs={4} md={2} className="tech-icons">
         <SiHtml5 fontSize={"24px"} />
         <div className="tech-icons-text">HTML5</div>
       </Col>
@@ -47,6 +55,14 @@ function Techstack() {
       <Col xs={4} md={2} className="tech-icons">
         <img src={ReactIcon} alt="React.js" />
         <div className="tech-icons-text">React.js</div>
+      </Col>
+      <Col xs={4} md={2} className="tech-icons">
+        <img src={NextIcon} alt="Next.js" />
+        <div className="tech-icons-text">Next.js</div>
+      </Col>
+      <Col xs={4} md={2} className="tech-icons">
+        <SiThreedotjs fontSize={"24px"} />
+        <div className="tech-icons-text">Three.js</div>
       </Col>
       <Col xs={4} md={2} className="tech-icons">
         <img src={Tailwind} alt="Tailwind CSS" />
@@ -75,6 +91,10 @@ function Techstack() {
       <Col xs={4} md={2} className="tech-icons">
         <SiPandas fontSize={"24px"} />
         <div className="tech-icons-text">Pandas</div>
+      </Col>
+      <Col xs={4} md={2} className="tech-icons">
+        <SiPytorch fontSize={"24px"} />
+        <div className="tech-icons-text">PyTorch</div>
       </Col>
       <Col xs={4} md={2} className="tech-icons">
         <SiStreamlit fontSize={"24px"} />

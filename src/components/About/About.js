@@ -30,14 +30,14 @@ function About() {
             </div>
             <div className="focus-card">
               <div className="focus-card-title">
-                <FaTrophy /> Leadership &amp; Hackathons
+                <FaTrophy /> Leadership, Open Source &amp; Hackathons
               </div>
               <p className="focus-card-desc" style={{ color: "#e2e8f0" }}>
                 • President, AI &amp; Data Science Association
                 <br />
-                • Organizer: Auristra 2026 &amp; TU 24-Hour Hackathon
+                • Maintainer: MergeForge (`projecthub`) &amp; 40+ Public Open-Source PRs
                 <br />
-                • Lead Coordinator: Smart India Hackathon (SIH)
+                • Organizer: Auristra 2026 &amp; TU 24-Hour Hackathon • Lead Coordinator: SIH
                 <br />
                 • Participant: SIH 2025, DATAthon (SRM), XEclave (Xebia)
               </p>
