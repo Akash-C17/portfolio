@@ -119,6 +119,22 @@
   border-bottom: 1px solid var(--fd-line);
 }
 
+.fd-scroll-track {
+  position: relative;
+  height: 2px;
+  width: 100%;
+  background-color: transparent;
+  overflow: hidden;
+}
+
+.fd-scroll-fill {
+  height: 100%;
+  width: 100%;
+  background-color: var(--fd-gold);
+  transform-origin: left center;
+  will-change: transform;
+}
+
 .fd-header-inner {
   display: flex;
   align-items: center;
@@ -553,6 +569,13 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.2s ease;
+}
+
+.fd-compare-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--fd-gold);
+  box-shadow: 0 10px 26px rgba(23, 18, 43, 0.06);
 }
 
 .fd-compare-media {
@@ -568,6 +591,11 @@
   object-fit: cover;
   object-position: top center;
   display: block;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fd-compare-card:hover .fd-compare-media img {
+  transform: scale(1.025);
 }
 
 .fd-compare-body {
@@ -655,10 +683,11 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.2s ease;
 }
 
 .fd-project-card:hover {
+  transform: translateY(-3px);
   border-color: var(--fd-gold);
   box-shadow: 0 10px 26px rgba(23, 18, 43, 0.06);
 }
@@ -676,6 +705,11 @@
   object-fit: cover;
   object-position: top center;
   display: block;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fd-project-card:hover .fd-project-media img {
+  transform: scale(1.025);
 }
 
 .fd-project-body {
@@ -881,6 +915,7 @@
 .fd-footer-links {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 18px;
 }
 
@@ -1124,6 +1159,78 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   box-shadow: -16px 0 44px rgba(23, 18, 43, 0.18);
+  animation: fd-drawer-enter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fd-drawer-enter {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.fd-stage-swap {
+  animation: fd-stage-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fd-stage-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Copy Email Micro-Interaction */
+.fd-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fd-copy-btn-sm {
+  appearance: none;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-family: var(--fd-font-body);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--fd-navy);
+  cursor: pointer;
+  touch-action: manipulation;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
+  transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.fd-copy-btn-sm:hover {
+  color: var(--fd-cobalt);
+  background-color: var(--fd-ice);
+}
+
+.fd-copy-btn.is-copied {
+  border-color: var(--fd-gold);
+  background-color: var(--fd-ice);
+  color: var(--fd-gold-ink);
+}
+
+.fd-copy-icon {
+  flex: 0 0 auto;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fd-copy-btn.is-copied .fd-copy-icon {
+  transform: scale(1.12);
 }
 
 .fd-drawer-head {
@@ -1199,20 +1306,23 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fd-matrix-btn {
-    transition: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fd-hero-reveal {
+  .fd-hero-reveal,
+  .fd-stage-swap,
+  .fd-drawer {
     animation: none;
   }
   .fd-btn,
   .fd-nav a,
   .fd-stage-tab,
   .fd-pill,
-  .fd-project-card {
+  .fd-project-card,
+  .fd-compare-card,
+  .fd-project-media img,
+  .fd-compare-media img,
+  .fd-matrix-btn,
+  .fd-copy-btn,
+  .fd-copy-btn-sm,
+  .fd-copy-icon {
     transition: none;
   }
 }

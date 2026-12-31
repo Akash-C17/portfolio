@@ -1,9 +1,38 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 function NavBar() {
   const location = useLocation();
   const current = location.pathname;
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    let rafId = null;
+
+    const updateProgress = () => {
+      rafId = null;
+      const doc = document.documentElement;
+      const maxScroll = doc.scrollHeight - window.innerHeight;
+      const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+      setProgress(ratio);
+    };
+
+    const handleScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateProgress);
+      }
+    };
+
+    updateProgress();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleScroll, { passive: true });
+
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
+  }, [current]);
 
   return (
     <header className="fd-header">
@@ -28,6 +57,12 @@ function NavBar() {
             GitHub
           </a>
         </nav>
+      </div>
+      <div className="fd-scroll-track" aria-hidden="true">
+        <div
+          className="fd-scroll-fill"
+          style={{ transform: `scaleX(${progress})` }}
+        />
       </div>
     </header>
   );

@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import CopyEmailButton from "./CopyEmailButton";
 
 function Footer() {
   const year = new Date().getFullYear();
@@ -16,7 +17,7 @@ function Footer() {
           <Link to="/project">Projects</Link>
           <Link to="/about">About</Link>
           <Link to="/resume">Resume</Link>
-          <a href="mailto:cakashpvt@gmail.com">cakashpvt@gmail.com</a>
+          <CopyEmailButton compact />
           <a href="https://github.com/Akash-C17" target="_blank" rel="noreferrer">
             GitHub
           </a>

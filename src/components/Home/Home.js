@@ -98,9 +98,11 @@ function Home() {
               </div>
 
               <div
+                key={current.id}
                 id="hero-stage-panel"
                 role="tabpanel"
                 aria-labelledby={`hero-stage-tab-${current.id}`}
+                className="fd-stage-swap"
               >
                 <div className="fd-stage-frame">
                   <img

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import CopyEmailButton from "../CopyEmailButton";
 import {
   CATEGORIES,
   OPEN_SOURCE_HIGHLIGHTS,
@@ -527,6 +528,7 @@ function Home2({ onInspect }) {
                   >
                     Send Email
                   </a>
+                  <CopyEmailButton />
                   <a
                     href="https://github.com/Akash-C17"
                     target="_blank"

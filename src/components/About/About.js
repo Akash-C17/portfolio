@@ -1,6 +1,7 @@
 import React from "react";
 import AboutCard from "./AboutCard";
 import Github from "./Github";
+import CopyEmailButton from "../CopyEmailButton";
 import aboutImg from "../../Assets/about.png";
 import { OPEN_SOURCE_HIGHLIGHTS } from "../../data/portfolioData";
 
@@ -43,6 +44,7 @@ function About() {
                   >
                     Send Email
                   </a>
+                  <CopyEmailButton />
                 </div>
               </div>
             </div>
