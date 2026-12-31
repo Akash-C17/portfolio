@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useMemo } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   CATEGORIES,
   CORE_STACK,
@@ -33,9 +33,43 @@ const DISCIPLINES = [
 ];
 
 function Home2() {
-  const [selectedDiscipline, setSelectedDiscipline] = useState(DISCIPLINES[0].id);
-  const [selectedCategory, setSelectedCategory] = useState("All");
-  const [query, setQuery] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const rawDiscipline = searchParams.get("discipline");
+  const selectedDiscipline = DISCIPLINES.some((d) => d.id === rawDiscipline)
+    ? rawDiscipline
+    : DISCIPLINES[0].id;
+
+  const rawCategory = searchParams.get("category");
+  const selectedCategory = CATEGORIES.includes(rawCategory) ? rawCategory : "All";
+  const query = searchParams.get("q") || "";
+
+  const updateParam = (key, value, fallback) => {
+    const next = new URLSearchParams(searchParams);
+    if (!value || value === fallback) {
+      next.delete(key);
+    } else {
+      next.set(key, value);
+    }
+    setSearchParams(next, { replace: true });
+  };
+
+  const handleDisciplineKeyDown = (event, index) => {
+    let nextIndex = null;
+    if (event.key === "ArrowRight") nextIndex = (index + 1) % DISCIPLINES.length;
+    else if (event.key === "ArrowLeft")
+      nextIndex = (index - 1 + DISCIPLINES.length) % DISCIPLINES.length;
+    else if (event.key === "Home") nextIndex = 0;
+    else if (event.key === "End") nextIndex = DISCIPLINES.length - 1;
+
+    if (nextIndex !== null) {
+      event.preventDefault();
+      const target = DISCIPLINES[nextIndex];
+      updateParam("discipline", target.id, DISCIPLINES[0].id);
+      const tab = document.getElementById(`discipline-tab-${nextIndex}`);
+      if (tab) tab.focus();
+    }
+  };
 
   const activeDiscipline = useMemo(
     () => DISCIPLINES.find((item) => item.id === selectedDiscipline) || DISCIPLINES[0],
@@ -69,6 +103,10 @@ function Home2() {
     []
   );
 
+  const activeDisciplineIndex = DISCIPLINES.findIndex(
+    (d) => d.id === selectedDiscipline
+  );
+
   return (
     <>
       <section className="fd-band-ice" aria-labelledby="discipline-heading">
@@ -76,22 +114,28 @@ function Home2() {
           <div className="fd-section-head">
             <div>
               <h2 id="discipline-heading" className="fd-h2">
-                Compare paired builds across domains
+                Compare Paired Builds Across Domains
               </h2>
               <p className="fd-copy">{activeDiscipline.summary}</p>
             </div>
 
-            <div className="fd-pill-row" role="tablist" aria-label="Engineering disciplines">
-              {DISCIPLINES.map((discipline) => (
+            <div className="fd-pill-row" role="tablist" aria-label="Engineering Disciplines">
+              {DISCIPLINES.map((discipline, idx) => (
                 <button
                   key={discipline.id}
+                  id={`discipline-tab-${idx}`}
                   type="button"
                   role="tab"
+                  tabIndex={discipline.id === selectedDiscipline ? 0 : -1}
                   aria-selected={discipline.id === selectedDiscipline}
+                  aria-controls="discipline-panel"
                   className={`fd-pill ${
                     discipline.id === selectedDiscipline ? "is-active" : ""
                   }`}
-                  onClick={() => setSelectedDiscipline(discipline.id)}
+                  onClick={() =>
+                    updateParam("discipline", discipline.id, DISCIPLINES[0].id)
+                  }
+                  onKeyDown={(event) => handleDisciplineKeyDown(event, idx)}
                 >
                   {discipline.label}
                 </button>
@@ -99,22 +143,37 @@ function Home2() {
             </div>
           </div>
 
-          <div className="fd-explorer-grid">
+          <div
+            id="discipline-panel"
+            role="tabpanel"
+            aria-labelledby={`discipline-tab-${
+              activeDisciplineIndex >= 0 ? activeDisciplineIndex : 0
+            }`}
+            className="fd-explorer-grid"
+          >
             {disciplineProjects.map((project) => (
               <article key={project.id} className="fd-compare-card">
                 <div className="fd-compare-media">
-                  <img src={project.imgPath} alt={`${project.title} preview`} loading="lazy" />
+                  <img
+                    src={project.imgPath}
+                    width={1280}
+                    height={800}
+                    alt={`${project.title} preview`}
+                    loading="lazy"
+                  />
                 </div>
                 <div className="fd-compare-body">
                   <div className="fd-meta-line">
                     {project.category} — {project.year}
                   </div>
-                  <h3 className="fd-h3">{project.title}</h3>
+                  <h3 className="fd-h3" translate="no">
+                    {project.title}
+                  </h3>
                   <p className="fd-project-subtitle">{project.subtitle}</p>
                   <p className="fd-copy">{project.description}</p>
                   <div className="fd-stack-list">
                     {project.stack.map((tech) => (
-                      <span key={tech} className="fd-tag">
+                      <span key={tech} className="fd-tag" translate="no">
                         {tech}
                       </span>
                     ))}
@@ -127,7 +186,7 @@ function Home2() {
                         rel="noreferrer"
                         className="fd-btn fd-btn-primary fd-btn-sm"
                       >
-                        Open live site
+                        Open Live Site
                       </a>
                     )}
                     <a
@@ -136,7 +195,7 @@ function Home2() {
                       rel="noreferrer"
                       className="fd-btn fd-btn-secondary fd-btn-sm"
                     >
-                      Read source
+                      Read Source
                     </a>
                   </div>
                 </div>
@@ -151,14 +210,14 @@ function Home2() {
           <div className="fd-section-head">
             <div>
               <h2 id="archive-heading" className="fd-h2">
-                Selected projects and experiments
+                Selected Projects and Experiments
               </h2>
               <p className="fd-copy">
-                Filter all eleven builds by category or search across titles, architectures, and libraries.
+                Filter all 11 builds by category or search across titles, architectures, and libraries.
               </p>
             </div>
             <Link to="/project" className="fd-btn fd-btn-secondary fd-btn-sm">
-              Open dedicated archive page
+              Open Full Archive
             </Link>
           </div>
 
@@ -170,25 +229,36 @@ function Home2() {
                   type="button"
                   aria-pressed={selectedCategory === category}
                   className={`fd-pill ${selectedCategory === category ? "is-active" : ""}`}
-                  onClick={() => setSelectedCategory(category)}
+                  onClick={() => updateParam("category", category, "All")}
                 >
                   {category}
                 </button>
               ))}
             </div>
 
-            <input
-              type="search"
-              className="fd-search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search title, stack, or focus"
-              aria-label="Search projects"
-            />
+            <div>
+              <label htmlFor="home-project-search" className="fd-sr-only">
+                Search projects by title, stack, or focus
+              </label>
+              <input
+                id="home-project-search"
+                name="projectSearch"
+                type="search"
+                autoComplete="off"
+                className="fd-search"
+                value={query}
+                onChange={(event) => updateParam("q", event.target.value, "")}
+                placeholder="Search React, Three.js, PyTorch…"
+              />
+            </div>
+          </div>
+
+          <div className="fd-sr-only" aria-live="polite">
+            Showing {filteredProjects.length} of {PROJECTS.length} projects
           </div>
 
           {filteredProjects.length === 0 ? (
-            <div className="fd-empty-state">
+            <div className="fd-empty-state" role="status" aria-live="polite">
               No projects match your current filter. Clear the search query or switch back to All.
             </div>
           ) : (
@@ -206,22 +276,24 @@ function Home2() {
           <div className="fd-oss-grid">
             <div>
               <h2 id="oss-heading" className="fd-h2">
-                Open-source fixes and AI research
+                Open-Source Fixes and AI Research
               </h2>
               <p className="fd-lead">
-                Beyond personal apps, I maintain explainability tooling and contribute bug fixes, documentation, and testing improvements to external repositories.
+                Alongside shipped web apps, this repository portfolio tracks explainable ML tooling and upstream pull requests covering bug fixes, CLI flags, and documentation.
               </p>
 
               {echoProject && (
                 <div className="fd-featured-box">
                   <div className="fd-meta-line" style={{ color: "#e0b84c" }}>
-                    Featured repository
+                    Featured Repository
                   </div>
-                  <h3 className="fd-h3">{echoProject.title}</h3>
+                  <h3 className="fd-h3" translate="no">
+                    {echoProject.title}
+                  </h3>
                   <p className="fd-copy">{echoProject.description}</p>
                   <div className="fd-stack-list">
                     {echoProject.stack.map((tech) => (
-                      <span key={tech} className="fd-tag">
+                      <span key={tech} className="fd-tag" translate="no">
                         {tech}
                       </span>
                     ))}
@@ -233,7 +305,7 @@ function Home2() {
                       rel="noreferrer"
                       className="fd-btn fd-btn-secondary fd-btn-sm"
                     >
-                      Inspect EchoLV-XAI
+                      Inspect <span translate="no">EchoLV-XAI</span>
                     </a>
                   </div>
                 </div>
@@ -242,12 +314,14 @@ function Home2() {
 
             <div>
               <h3 className="fd-h3" style={{ marginBottom: 16 }}>
-                Recent pull requests and upstream contributions
+                Recent Pull Requests and Upstream Contributions
               </h3>
               <div className="fd-pr-ledger">
                 {OPEN_SOURCE_HIGHLIGHTS.map((item) => (
                   <div key={item.repo} className="fd-pr-row">
-                    <div className="fd-pr-repo">{item.repo}</div>
+                    <div className="fd-pr-repo" translate="no">
+                      {item.repo}
+                    </div>
                     <div className="fd-pr-note">{item.note}</div>
                   </div>
                 ))}
@@ -262,14 +336,14 @@ function Home2() {
           <div className="fd-profile-grid">
             <div>
               <h2 id="background-heading" className="fd-h2">
-                Education, leadership, and core stack
+                Education, Leadership, and Core Stack
               </h2>
               <p className="fd-lead">
-                Currently pursuing a Bachelor of Technology in Artificial Intelligence and Data Science while leading campus engineering events and technical workshops.
+                Currently pursuing a Bachelor of Technology in Artificial Intelligence and Data Science while organizing campus engineering events and technical workshops.
               </p>
 
               <div className="fd-info-block">
-                <h3 className="fd-h3">Academic profile</h3>
+                <h3 className="fd-h3">Academic Profile</h3>
                 <ul className="fd-info-list">
                   <li>
                     <strong>Takshashila University</strong> — B.Tech in Artificial Intelligence and Data Science (2023–2027)
@@ -278,13 +352,13 @@ function Home2() {
                     <strong>Cumulative GPA</strong> — 7.85 / 10
                   </li>
                   <li>
-                    <strong>Focus areas</strong> — Full-stack web engineering, interactive WebGL, and explainable ML pipelines
+                    <strong>Focus Areas</strong> — Full-stack web engineering, interactive WebGL, and explainable ML pipelines
                   </li>
                 </ul>
               </div>
 
               <div className="fd-info-block">
-                <h3 className="fd-h3">Campus leadership</h3>
+                <h3 className="fd-h3">Campus Leadership</h3>
                 <ul className="fd-info-list">
                   <li>President, AI and Data Science Department Association</li>
                   <li>Organizer, Auristra 2026 Technical Symposium</li>
@@ -295,13 +369,13 @@ function Home2() {
 
             <div>
               <div className="fd-info-block">
-                <h3 className="fd-h3">Core technologies</h3>
+                <h3 className="fd-h3">Core Technologies</h3>
                 <p className="fd-copy">
                   Libraries, runtimes, and tools used across shipped projects and current coursework.
                 </p>
                 <div className="fd-stack-list" style={{ marginBottom: 0 }}>
                   {CORE_STACK.map((tool) => (
-                    <span key={tool} className="fd-tag">
+                    <span key={tool} className="fd-tag" translate="no">
                       {tool}
                     </span>
                   ))}
@@ -310,7 +384,7 @@ function Home2() {
 
               <div className="fd-contact-panel">
                 <div>
-                  <h3 className="fd-h3">Start a conversation</h3>
+                  <h3 className="fd-h3">Start a Conversation</h3>
                   <p className="fd-copy">
                     Available for software engineering internships, collaborative builds, and research projects.
                   </p>
@@ -320,7 +394,7 @@ function Home2() {
                     href="mailto:cakashpvt@gmail.com"
                     className="fd-btn fd-btn-primary fd-btn-sm"
                   >
-                    Send email
+                    Send Email
                   </a>
                   <a
                     href="https://github.com/Akash-C17"
@@ -328,7 +402,7 @@ function Home2() {
                     rel="noreferrer"
                     className="fd-btn fd-btn-secondary fd-btn-sm"
                   >
-                    GitHub profile
+                    GitHub Profile
                   </a>
                 </div>
               </div>

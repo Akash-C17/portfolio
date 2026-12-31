@@ -1,25 +1,31 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import pdf from "../../Assets/Akash_Resume.pdf";
 import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/esm/Page/AnnotationLayer.css";
 
-pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.js`;
+pdfjs.GlobalWorkerOptions.workerSrc = `${process.env.PUBLIC_URL}/pdf.worker.min.js`;
 
 function ResumeNew() {
-  const [width, setWidth] = useState(
-    typeof window !== "undefined" ? window.innerWidth : 1200
-  );
+  const frameRef = useRef(null);
+  const [pageWidth, setPageWidth] = useState(760);
 
   useEffect(() => {
-    const handleResize = () => setWidth(window.innerWidth);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    const node = frameRef.current;
+    if (!node || typeof ResizeObserver === "undefined") return undefined;
+
+    const updateWidth = () => {
+      const available = Math.max(node.clientWidth - 48, 280);
+      setPageWidth(Math.min(available, 820));
+    };
+
+    updateWidth();
+    const observer = new ResizeObserver(updateWidth);
+    observer.observe(node);
+    return () => observer.disconnect();
   }, []);
 
-  const scale = width > 900 ? 1.35 : width > 600 ? 1.0 : 0.56;
-
   return (
-    <main>
+    <main id="main-content">
       <section className="fd-page-head">
         <div className="fd-container">
           <div className="fd-section-head" style={{ marginBottom: 0 }}>
@@ -46,9 +52,21 @@ function ResumeNew() {
 
       <section className="fd-band-white">
         <div className="fd-container">
-          <div className="fd-resume-frame">
-            <Document file={pdf}>
-              <Page pageNumber={1} scale={scale} renderTextLayer={false} />
+          <div className="fd-resume-frame" ref={frameRef}>
+            <Document
+              file={pdf}
+              loading={
+                <div className="fd-empty-state" role="status" aria-live="polite">
+                  Loading resume…
+                </div>
+              }
+              error={
+                <div className="fd-empty-state" role="alert">
+                  Unable to render the resume preview inline. Use Download PDF above to open Akash_Resume.pdf directly.
+                </div>
+              }
+            >
+              <Page pageNumber={1} width={pageWidth} renderTextLayer={false} />
             </Document>
           </div>
         </div>

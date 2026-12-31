@@ -4,19 +4,27 @@ function ProjectCards({ project }) {
   return (
     <article className="fd-project-card">
       <div className="fd-project-media">
-        <img src={project.imgPath} alt={`${project.title} preview`} loading="lazy" />
+        <img
+          src={project.imgPath}
+          width={1280}
+          height={800}
+          alt={`${project.title} preview`}
+          loading="lazy"
+        />
       </div>
       <div className="fd-project-body">
         <div className="fd-project-top">
           <div className="fd-meta-line">{project.category}</div>
           <span className="fd-project-year">{project.year}</span>
         </div>
-        <h3 className="fd-h3">{project.title}</h3>
+        <h3 className="fd-h3" translate="no">
+          {project.title}
+        </h3>
         <p className="fd-project-subtitle">{project.subtitle}</p>
         <p className="fd-copy">{project.description}</p>
         <div className="fd-stack-list">
           {project.stack.map((tech) => (
-            <span key={tech} className="fd-tag">
+            <span key={tech} className="fd-tag" translate="no">
               {tech}
             </span>
           ))}
@@ -29,7 +37,7 @@ function ProjectCards({ project }) {
               rel="noreferrer"
               className="fd-btn fd-btn-primary fd-btn-sm"
             >
-              Open live site
+              Open Live Site
             </a>
           )}
           <a
@@ -38,7 +46,7 @@ function ProjectCards({ project }) {
             rel="noreferrer"
             className="fd-btn fd-btn-secondary fd-btn-sm"
           >
-            Read source
+            Read Source
           </a>
         </div>
       </div>

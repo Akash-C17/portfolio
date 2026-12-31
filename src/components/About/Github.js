@@ -6,10 +6,10 @@ function Github() {
     <section className="fd-band-ice" aria-labelledby="github-activity-heading">
       <div className="fd-container">
         <h2 id="github-activity-heading" className="fd-h2">
-          Daily commit and pull-request cadence
+          Daily Commit and Pull-Request Cadence
         </h2>
         <p className="fd-lead">
-          Commit activity synced from GitHub profile Akash-C17.
+          Commit activity synced from GitHub profile <span translate="no">Akash-C17</span>.
         </p>
 
         <div className="fd-calendar-shell">

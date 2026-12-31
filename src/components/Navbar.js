@@ -8,7 +8,7 @@ function NavBar() {
   return (
     <header className="fd-header">
       <div className="fd-container fd-header-inner">
-        <Link to="/" className="fd-brand" rel="home">
+        <Link to="/" className="fd-brand" rel="home" translate="no">
           Akash
         </Link>
         <nav className="fd-nav" aria-label="Primary">

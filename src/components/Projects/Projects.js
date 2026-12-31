@@ -1,10 +1,24 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
 import ProjectCards from "./ProjectCards";
 import { CATEGORIES, PROJECTS } from "../../data/portfolioData";
 
 function Projects() {
-  const [selectedCategory, setSelectedCategory] = useState("All");
-  const [query, setQuery] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const rawCategory = searchParams.get("category");
+  const selectedCategory = CATEGORIES.includes(rawCategory) ? rawCategory : "All";
+  const query = searchParams.get("q") || "";
+
+  const updateParam = (key, value, fallback) => {
+    const next = new URLSearchParams(searchParams);
+    if (!value || value === fallback) {
+      next.delete(key);
+    } else {
+      next.set(key, value);
+    }
+    setSearchParams(next, { replace: true });
+  };
 
   const filtered = useMemo(() => {
     const trimmed = query.trim().toLowerCase();
@@ -21,10 +35,10 @@ function Projects() {
   }, [selectedCategory, query]);
 
   return (
-    <main>
+    <main id="main-content">
       <section className="fd-page-head">
         <div className="fd-container">
-          <h1 className="fd-h1">All engineering work and experiments</h1>
+          <h1 className="fd-h1">All Engineering Work and Experiments</h1>
           <p className="fd-lead" style={{ marginBottom: 0 }}>
             Web applications, interactive 3D canvases, and applied machine-learning tools published across GitHub and GitHub Pages.
           </p>
@@ -41,25 +55,36 @@ function Projects() {
                   type="button"
                   aria-pressed={selectedCategory === category}
                   className={`fd-pill ${selectedCategory === category ? "is-active" : ""}`}
-                  onClick={() => setSelectedCategory(category)}
+                  onClick={() => updateParam("category", category, "All")}
                 >
                   {category}
                 </button>
               ))}
             </div>
 
-            <input
-              type="search"
-              className="fd-search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search title, stack, or focus"
-              aria-label="Search projects"
-            />
+            <div>
+              <label htmlFor="archive-project-search" className="fd-sr-only">
+                Search projects by title, stack, or focus
+              </label>
+              <input
+                id="archive-project-search"
+                name="projectSearch"
+                type="search"
+                autoComplete="off"
+                className="fd-search"
+                value={query}
+                onChange={(event) => updateParam("q", event.target.value, "")}
+                placeholder="Search React, Three.js, PyTorch…"
+              />
+            </div>
+          </div>
+
+          <div className="fd-sr-only" aria-live="polite">
+            Showing {filtered.length} of {PROJECTS.length} projects
           </div>
 
           {filtered.length === 0 ? (
-            <div className="fd-empty-state">
+            <div className="fd-empty-state" role="status" aria-live="polite">
               No projects match your current filter. Clear the search query or select All.
             </div>
           ) : (

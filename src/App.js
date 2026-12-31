@@ -18,6 +18,9 @@ import "./style.css";
 function AppShell() {
   return (
     <div className="fd-app">
+      <a href="#main-content" className="fd-skip-link">
+        Skip to main content
+      </a>
       <Navbar />
       <ScrollToTop />
       <Routes>

@@ -8,7 +8,7 @@ function Footer() {
     <footer className="fd-footer">
       <div className="fd-container fd-footer-inner">
         <div className="fd-footer-meta">
-          <strong>Akash</strong>
+          <strong translate="no">Akash</strong>
           <span>B.Tech AI and Data Science, Tamil Nadu</span>
           <span>© {year}</span>
         </div>
