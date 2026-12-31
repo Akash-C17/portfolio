@@ -220,7 +220,7 @@ function Home2({ onInspect }) {
 
               {echoProject && (
                 <div className="fd-featured-box">
-                  <div className="fd-meta-line" style={{ color: "#e2be69" }}>
+                  <div className="fd-meta-line" style={{ color: "#e4bf62" }}>
                     Featured Research Pipeline
                   </div>
                   <h3 className="fd-h3" translate="no">

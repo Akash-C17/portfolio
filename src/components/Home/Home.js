@@ -142,12 +142,12 @@ function Home() {
             >
               <path
                 d="M120 70 C 170 250, 320 310, 440 280"
-                stroke="rgba(18, 18, 20, 0.12)"
+                stroke="rgba(23, 18, 43, 0.13)"
                 strokeWidth="1"
               />
               <path
                 d="M1000 130 C 960 285, 810 340, 680 285"
-                stroke="rgba(18, 18, 20, 0.12)"
+                stroke="rgba(23, 18, 43, 0.13)"
                 strokeWidth="1"
               />
             </svg>
