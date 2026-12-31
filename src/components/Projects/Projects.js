@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import ProjectCards from "./ProjectCards";
 import ProjectDrawer from "./ProjectDrawer";
@@ -7,6 +7,7 @@ import { CATEGORIES, PROJECTS } from "../../data/portfolioData";
 
 function Projects() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const searchInputRef = useRef(null);
 
   const rawCategory = searchParams.get("category");
   const selectedCategory = CATEGORIES.includes(rawCategory) ? rawCategory : "All";
@@ -14,6 +15,24 @@ function Projects() {
   const activeProjectId = searchParams.get("project");
 
   useScrollReveal(`${selectedCategory}|${query}`);
+
+  useEffect(() => {
+    const handleShortcut = (event) => {
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+        return;
+      }
+      if (searchInputRef.current) {
+        event.preventDefault();
+        searchInputRef.current.focus();
+      }
+    };
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, []);
 
   const inspectedProject = useMemo(
     () => PROJECTS.find((p) => p.id === activeProjectId) || null,
@@ -62,7 +81,7 @@ function Projects() {
         <div className="fd-container">
           <h1 className="fd-h1">All Engineering Work and Experiments</h1>
           <p className="fd-lead" style={{ marginBottom: 0 }}>
-            Web applications, interactive 3D canvases, and applied machine-learning tools published across GitHub and GitHub Pages.
+            Complete directory of 11 shipped web applications, interactive 3D canvases, and applied machine-learning tools across GitHub and GitHub Pages.
           </p>
         </div>
       </section>
@@ -92,6 +111,7 @@ function Projects() {
                 Search projects by title, stack, or architecture
               </label>
               <input
+                ref={searchInputRef}
                 id="archive-project-search"
                 name="projectSearch"
                 type="search"
@@ -99,14 +119,26 @@ function Projects() {
                 className="fd-search"
                 value={query}
                 onChange={(event) => updateParam("q", event.target.value, "")}
-                placeholder="Search React, Three.js, PyTorch…"
+                placeholder="Search React, Three.js, PyTorch… (Press /)"
               />
             </div>
           </div>
 
           {filtered.length === 0 ? (
             <div className="fd-empty-state" role="status" aria-live="polite">
-              No projects match your current filter. Clear the search query or select All.
+              No projects match your current filter.{" "}
+              <button
+                type="button"
+                className="fd-inline-reset"
+                onClick={() => {
+                  const next = new URLSearchParams(searchParams);
+                  next.delete("category");
+                  next.delete("q");
+                  setSearchParams(next, { replace: true });
+                }}
+              >
+                Reset Filters
+              </button>
             </div>
           ) : (
             <div className="fd-archive-grid">

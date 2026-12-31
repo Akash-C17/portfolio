@@ -1,14 +1,12 @@
-import React, { useEffect, useMemo, useRef } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import React, { useMemo } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import CopyEmailButton from "../CopyEmailButton";
 import { useScrollReveal } from "../../hooks/useScrollReveal";
 import {
-  CATEGORIES,
   OPEN_SOURCE_HIGHLIGHTS,
   PROJECTS,
   STACK_GROUPS,
 } from "../../data/portfolioData";
-import ProjectCards from "../Projects/ProjectCards";
 import CreativeBench from "./CreativeBench";
 
 const DISCIPLINES = [
@@ -59,36 +57,14 @@ const XAI_PIPELINE = [
 
 function Home2({ onInspect }) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const searchInputRef = useRef(null);
+  const navigate = useNavigate();
 
   const rawDiscipline = searchParams.get("discipline");
   const selectedDiscipline = DISCIPLINES.some((d) => d.id === rawDiscipline)
     ? rawDiscipline
     : DISCIPLINES[0].id;
 
-  const rawCategory = searchParams.get("category");
-  const selectedCategory = CATEGORIES.includes(rawCategory) ? rawCategory : "All";
-  const query = searchParams.get("q") || "";
-
-  useScrollReveal(`${selectedDiscipline}|${selectedCategory}|${query}`);
-
-  useEffect(() => {
-    const handleShortcut = (event) => {
-      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) {
-        return;
-      }
-      const tag = document.activeElement?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
-        return;
-      }
-      if (searchInputRef.current) {
-        event.preventDefault();
-        searchInputRef.current.focus();
-      }
-    };
-    window.addEventListener("keydown", handleShortcut);
-    return () => window.removeEventListener("keydown", handleShortcut);
-  }, []);
+  useScrollReveal(selectedDiscipline);
 
   const updateParam = (key, value, fallback) => {
     const next = new URLSearchParams(searchParams);
@@ -98,17 +74,6 @@ function Home2({ onInspect }) {
       next.set(key, value);
     }
     setSearchParams(next, { replace: true });
-  };
-
-  const applyStackFilter = (techQuery) => {
-    const next = new URLSearchParams(searchParams);
-    next.delete("category");
-    next.set("q", techQuery);
-    setSearchParams(next, { replace: true });
-    const target = document.getElementById("archive-heading");
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
   };
 
   const handleDisciplineKeyDown = (event, index) => {
@@ -141,20 +106,6 @@ function Home2({ onInspect }) {
     [activeDiscipline]
   );
 
-  const filteredProjects = useMemo(() => {
-    const trimmed = query.trim().toLowerCase();
-    return PROJECTS.filter((project) => {
-      const matchesCategory =
-        selectedCategory === "All" || project.category === selectedCategory;
-      if (!matchesCategory) return false;
-      if (!trimmed) return true;
-      const haystack = `${project.title} ${project.subtitle} ${project.description} ${project.architecture || ""} ${project.stack.join(
-        " "
-      )}`.toLowerCase();
-      return haystack.includes(trimmed);
-    });
-  }, [selectedCategory, query]);
-
   const echoProject = useMemo(
     () => PROJECTS.find((project) => project.id === "echolv-xai"),
     []
@@ -186,7 +137,7 @@ function Home2({ onInspect }) {
           <div className="fd-section-head">
             <div>
               <h2 id="discipline-heading" className="fd-h2">
-                Compare Paired Builds Across Domains
+                Selected Work by Discipline
               </h2>
               <p className="fd-copy">{activeDiscipline.summary}</p>
             </div>
@@ -290,89 +241,19 @@ function Home2({ onInspect }) {
                 </article>
               ))}
             </div>
-          </div>
-        </div>
-      </section>
 
-      <section className="fd-band-white" aria-labelledby="archive-heading" data-reveal="">
-        <div className="fd-container">
-          <div className="fd-section-head">
-            <div>
-              <h2 id="archive-heading" className="fd-h2">
-                Selected Projects and Experiments
-              </h2>
+            <div className="fd-archive-bridge">
               <p className="fd-copy">
-                Filter all 11 builds by category, inspect architectural case studies, or search across frameworks and models.
+                Viewing 2 highlights from {selectedDiscipline}. Open the Projects directory to search and filter all {PROJECTS.length} shipped builds.
               </p>
-            </div>
-            <Link to="/project" className="fd-btn fd-btn-secondary fd-btn-sm">
-              Open Full Archive
-            </Link>
-          </div>
-
-          <div className="fd-toolbar">
-            <div className="fd-pill-row" role="group" aria-label="Filter projects by category">
-              {CATEGORIES.map((category) => (
-                <button
-                  key={category}
-                  type="button"
-                  aria-pressed={selectedCategory === category}
-                  className={`fd-pill ${selectedCategory === category ? "is-active" : ""}`}
-                  onClick={() => updateParam("category", category, "All")}
-                >
-                  {category}
-                </button>
-              ))}
-            </div>
-
-            <div className="fd-toolbar-right">
-              <span className="fd-count-badge" aria-live="polite">
-                Showing {filteredProjects.length} of {PROJECTS.length} Builds
-              </span>
-              <label htmlFor="home-project-search" className="fd-sr-only">
-                Search projects by title, stack, or architecture
-              </label>
-              <input
-                ref={searchInputRef}
-                id="home-project-search"
-                name="projectSearch"
-                type="search"
-                autoComplete="off"
-                className="fd-search"
-                value={query}
-                onChange={(event) => updateParam("q", event.target.value, "")}
-                placeholder="Search React, Three.js, PyTorch… (Press /)"
-              />
-            </div>
-          </div>
-
-          {filteredProjects.length === 0 ? (
-            <div className="fd-empty-state" role="status" aria-live="polite">
-              No projects match your current filter.{" "}
-              <button
-                type="button"
-                className="fd-inline-reset"
-                onClick={() => {
-                  const next = new URLSearchParams(searchParams);
-                  next.delete("category");
-                  next.delete("q");
-                  setSearchParams(next, { replace: true });
-                }}
+              <Link
+                to={`/project?category=${encodeURIComponent(selectedDiscipline)}`}
+                className="fd-btn fd-btn-primary fd-btn-sm"
               >
-                Reset Filters
-              </button>
+                Browse All {PROJECTS.length} Projects
+              </Link>
             </div>
-          ) : (
-            <div className="fd-archive-grid">
-              {filteredProjects.map((project) => (
-                <ProjectCards
-                  key={project.id}
-                  project={project}
-                  onInspect={() => onInspect(project.id)}
-                />
-              ))}
-            </div>
-          )}
+          </div>
         </div>
       </section>
 
@@ -448,7 +329,7 @@ function Home2({ onInspect }) {
         </div>
       </section>
 
-      <section className="fd-band-white" aria-labelledby="background-heading" data-reveal="">
+      <section className="fd-band-ice" aria-labelledby="background-heading" data-reveal="">
         <div className="fd-container">
           <div className="fd-profile-grid">
             <div>
@@ -459,7 +340,7 @@ function Home2({ onInspect }) {
                 Currently pursuing a Bachelor of Technology in Artificial Intelligence and Data Science while organizing campus engineering events and technical workshops.
               </p>
 
-              <div className="fd-info-block">
+              <div className="fd-info-block" style={{ backgroundColor: "var(--fd-white)" }}>
                 <h3 className="fd-h3">Academic Profile</h3>
                 <ul className="fd-info-list">
                   <li>
@@ -474,7 +355,7 @@ function Home2({ onInspect }) {
                 </ul>
               </div>
 
-              <div className="fd-info-block">
+              <div className="fd-info-block" style={{ backgroundColor: "var(--fd-white)" }}>
                 <h3 className="fd-h3">Campus Leadership &amp; Hackathons</h3>
                 <ul className="fd-info-list">
                   <li>President, AI and Data Science Department Association</li>
@@ -485,10 +366,10 @@ function Home2({ onInspect }) {
             </div>
 
             <div>
-              <div className="fd-info-block">
+              <div className="fd-info-block" style={{ backgroundColor: "var(--fd-white)" }}>
                 <h3 className="fd-h3">Interactive Stack Matrix</h3>
                 <p className="fd-copy" style={{ marginBottom: 14 }}>
-                  Select any technology below to filter matching projects in the archive above.
+                  Select any technology to open the Projects archive filtered to matching builds.
                 </p>
 
                 <div className="fd-stack-matrix">
@@ -498,14 +379,14 @@ function Home2({ onInspect }) {
                       <div className="fd-stack-Matrix-items">
                         {grp.items.map((item) => {
                           const count = stackCounts[item.query] || 0;
-                          const isActive =
-                            query.trim().toLowerCase() === item.query.toLowerCase();
                           return (
                             <button
                               key={item.label}
                               type="button"
-                              className={`fd-matrix-btn ${isActive ? "is-active" : ""}`}
-                              onClick={() => applyStackFilter(item.query)}
+                              className="fd-matrix-btn"
+                              onClick={() =>
+                                navigate(`/project?q=${encodeURIComponent(item.query)}`)
+                              }
                             >
                               <span translate="no">{item.label}</span>
                               {count > 0 && (

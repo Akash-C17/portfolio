@@ -1546,6 +1546,19 @@
   text-decoration: underline;
 }
 
+.fd-archive-bridge {
+  margin-top: 24px;
+  padding: 18px 22px;
+  background-color: var(--fd-white);
+  border: 1px solid var(--fd-line);
+  border-radius: var(--fd-radius-lg);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
 .fd-empty-state {
   padding: 36px 24px;
   text-align: center;

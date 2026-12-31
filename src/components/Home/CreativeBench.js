@@ -388,7 +388,7 @@ function CreativeBench() {
   };
 
   return (
-    <section className="fd-band-ice" aria-labelledby="creative-bench-heading" data-reveal="">
+    <section className="fd-band-white" aria-labelledby="creative-bench-heading" data-reveal="">
       <div className="fd-container">
         <div className="fd-section-head">
           <div>
