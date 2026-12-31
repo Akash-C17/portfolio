@@ -2,7 +2,7 @@ import React from "react";
 
 function ProjectCards({ project, onInspect }) {
   return (
-    <article className="fd-project-card">
+    <article className="fd-project-card" data-reveal="">
       <div className="fd-project-media">
         <img
           src={project.imgPath}

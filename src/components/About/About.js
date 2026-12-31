@@ -2,10 +2,12 @@ import React from "react";
 import AboutCard from "./AboutCard";
 import Github from "./Github";
 import CopyEmailButton from "../CopyEmailButton";
-import aboutImg from "../../Assets/about.png";
+import { useScrollReveal } from "../../hooks/useScrollReveal";
+import aboutImg from "../../Assets/akash-portrait.jpg";
 import { OPEN_SOURCE_HIGHLIGHTS } from "../../data/portfolioData";
 
 function About() {
+  useScrollReveal("about");
   return (
     <main id="main-content">
       <section className="fd-page-head">
@@ -17,16 +19,16 @@ function About() {
         </div>
       </section>
 
-      <section className="fd-band-white">
+      <section className="fd-band-white" data-reveal="">
         <div className="fd-container">
           <div className="fd-profile-grid">
             <div>
               <div className="fd-portrait-wrap" style={{ marginBottom: 24 }}>
                 <img
                   src={aboutImg}
-                  width={1000}
-                  height={689}
-                  alt="Illustration of developer workspace"
+                  width={770}
+                  height={1024}
+                  alt="Portrait of Akash"
                 />
               </div>
 
@@ -54,7 +56,7 @@ function About() {
         </div>
       </section>
 
-      <section className="fd-band-navy" aria-labelledby="about-oss-heading">
+      <section className="fd-band-navy" aria-labelledby="about-oss-heading" data-reveal="">
         <div className="fd-container">
           <h2 id="about-oss-heading" className="fd-h2">
             Recent Upstream Pull Requests

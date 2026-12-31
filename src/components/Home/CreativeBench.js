@@ -193,7 +193,7 @@ function CreativeBench() {
           p.y = p.ty;
         }
 
-        ctx.fillStyle = p.gold ? "#e4bf62" : "#ebe6f7";
+        ctx.fillStyle = p.gold ? "#e2be69" : "#f2f1ed";
         ctx.fillRect(p.x - 1.2, p.y - 1.2, 2.5, 2.5);
       }
     };
@@ -233,7 +233,7 @@ function CreativeBench() {
         const b = projected[bIdx];
         const avgZ = (a.z + b.z) * 0.5;
         ctx.strokeStyle =
-          avgZ > 0 ? "rgba(228, 191, 98, 0.85)" : "rgba(181, 169, 224, 0.32)";
+          avgZ > 0 ? "rgba(226, 190, 105, 0.9)" : "rgba(242, 241, 237, 0.34)";
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
@@ -242,7 +242,7 @@ function CreativeBench() {
 
       for (let i = 0; i < projected.length; i += 1) {
         const pt = projected[i];
-        ctx.fillStyle = pt.z > 0 ? "#e4bf62" : "#9d90c7";
+        ctx.fillStyle = pt.z > 0 ? "#e2be69" : "#c7c5bf";
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, pt.z > 0 ? 4.2 : 2.8, 0, Math.PI * 2);
         ctx.fill();
@@ -275,7 +275,7 @@ function CreativeBench() {
           const y = by + wave - influence * 14;
           const radius = 1.8 + influence * 3.2;
 
-          ctx.fillStyle = influence > 0.25 || st.pulseEnergy > 0.35 ? "#e4bf62" : "rgba(219, 214, 234, 0.58)";
+          ctx.fillStyle = influence > 0.25 || st.pulseEnergy > 0.35 ? "#e2be69" : "rgba(242, 241, 237, 0.56)";
           ctx.beginPath();
           ctx.arc(bx, y, radius, 0, Math.PI * 2);
           ctx.fill();
@@ -388,7 +388,7 @@ function CreativeBench() {
   };
 
   return (
-    <section className="fd-band-ice" aria-labelledby="creative-bench-heading">
+    <section className="fd-band-ice" aria-labelledby="creative-bench-heading" data-reveal="">
       <div className="fd-container">
         <div className="fd-section-head">
           <div>

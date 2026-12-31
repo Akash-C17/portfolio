@@ -1,16 +1,49 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Home2 from "./Home2";
-import HeroCanvas from "./HeroCanvas";
 import ProjectDrawer from "../Projects/ProjectDrawer";
+import akashHeroImg from "../../Assets/akash-hero.jpg";
+import akashCasualImg from "../../Assets/akash-portrait.jpg";
 import { PROJECTS } from "../../data/portfolioData";
 
-const STAGE_PROJECTS = PROJECTS.slice(0, 4);
+const ORBIT_CARDS = [
+  {
+    id: "projecthub",
+    badge: "3D Space",
+    title: "MergeForge",
+    subtitle: "99 starter repos in interactive 3D orbit",
+    tone: "lime",
+    slot: "left-inner",
+  },
+  {
+    id: "3d-foodmenu",
+    badge: "WebGL",
+    title: "Hearth & Table",
+    subtitle: "Procedural 3D restaurant page turns",
+    tone: "violet",
+    slot: "right-inner",
+  },
+  {
+    id: "echolv-xai",
+    badge: "XAI",
+    title: "EchoLV-XAI",
+    subtitle: "Cardiac U-Net++ & Grad-CAM explainability",
+    tone: "amber",
+    slot: "left-lower",
+  },
+  {
+    id: "text-glyph",
+    badge: "Canvas",
+    title: "FloweryText",
+    subtitle: "Generative type & SVG poster exports",
+    tone: "sky",
+    slot: "right-lower",
+  },
+];
 
 function Home() {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const heroStageRef = useRef(null);
   const [searchParams, setSearchParams] = useSearchParams();
-  const current = STAGE_PROJECTS[activeIndex];
 
   const activeProjectId = searchParams.get("project");
   const inspectedProject = useMemo(
@@ -30,118 +63,152 @@ function Home() {
     setSearchParams(next, { replace: true });
   };
 
-  const handleStageKeyDown = (event, index) => {
-    let nextIndex = null;
-    if (event.key === "ArrowRight") nextIndex = (index + 1) % STAGE_PROJECTS.length;
-    else if (event.key === "ArrowLeft")
-      nextIndex = (index - 1 + STAGE_PROJECTS.length) % STAGE_PROJECTS.length;
-    else if (event.key === "Home") nextIndex = 0;
-    else if (event.key === "End") nextIndex = STAGE_PROJECTS.length - 1;
+  useEffect(() => {
+    const stageEl = heroStageRef.current;
+    if (!stageEl) return undefined;
 
-    if (nextIndex !== null) {
-      event.preventDefault();
-      setActiveIndex(nextIndex);
-      const tab = document.getElementById(`hero-stage-tab-${STAGE_PROJECTS[nextIndex].id}`);
-      if (tab) tab.focus();
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced) {
+      stageEl.style.setProperty("--hero-p", "0");
+      return undefined;
     }
-  };
+
+    let rafId = null;
+    const syncScroll = () => {
+      rafId = null;
+      const ratio = Math.min(1, Math.max(0, window.scrollY / 520));
+      stageEl.style.setProperty("--hero-p", ratio.toFixed(4));
+    };
+
+    const onScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(syncScroll);
+      }
+    };
+
+    syncScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
 
   return (
     <main id="main-content">
-      <section className="fd-hero">
-        <HeroCanvas />
-        <div className="fd-container fd-hero-layer">
-          <div className="fd-hero-grid">
-            <div className="fd-hero-reveal">
-              <h1 className="fd-h1">
-                Software Built for the Web, 3D, and AI.
-              </h1>
-              <p className="fd-lead">
-                Explore full-stack React and Next.js applications, Three.js canvases, and explainable ML pipelines built by Akash across 11 shipped builds and 43 public pull requests in Tamil Nadu.
-              </p>
+      <section className="fd-mindly-hero">
+        <div className="fd-container">
+          <div className="fd-mindly-intro fd-hero-reveal">
+            <h1 className="fd-mindly-h1">
+              Clearer systems
+              <br />
+              for an <em>interactive</em> web.
+            </h1>
+            <p className="fd-mindly-lead">
+              Akash engineers fast React applications, interactive 3D browser spaces, and explainable ML models — 11 shipped builds and 43 open-source pull requests from Tamil Nadu.
+            </p>
+            <div className="fd-mindly-cta-row">
+              <Link to="/project" className="fd-pill-cta fd-pill-cta-dark">
+                Explore Projects
+              </Link>
+              <Link to="/resume" className="fd-pill-cta fd-pill-cta-light">
+                View Resume
+              </Link>
+            </div>
+          </div>
 
-              <div className="fd-actions">
-                <Link to="/project" className="fd-btn fd-btn-primary">
-                  Explore Projects
-                </Link>
-                <Link to="/resume" className="fd-btn fd-btn-secondary">
-                  View Resume
-                </Link>
-                <button
-                  type="button"
-                  className="fd-btn fd-btn-secondary"
-                  onClick={() => openProject(current.id)}
-                >
-                  Inspect Active Build
-                </button>
+          <div
+            ref={heroStageRef}
+            className="fd-orbital-stage"
+            style={{ "--hero-p": 0 }}
+          >
+            <svg
+              className="fd-orbital-arcs"
+              viewBox="0 0 1120 460"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M120 70 C 170 250, 320 310, 440 280"
+                stroke="rgba(18, 18, 20, 0.12)"
+                strokeWidth="1"
+              />
+              <path
+                d="M1000 130 C 960 285, 810 340, 680 285"
+                stroke="rgba(18, 18, 20, 0.12)"
+                strokeWidth="1"
+              />
+            </svg>
+
+            <aside className="fd-sat-note fd-sat-top-left" aria-label="Architecture Focus">
+              <div className="fd-sat-icon" aria-hidden="true">
+                ✦
               </div>
+              <div className="fd-sat-title">Turn ideas into software.</div>
+              <p className="fd-sat-copy">
+                Next.js, Three.js WebGL scenes, and PyTorch pipelines.
+              </p>
+            </aside>
+
+            <aside className="fd-sat-note fd-sat-top-right" aria-label="Collaboration Highlight">
+              <div className="fd-sat-avatars" aria-hidden="true">
+                <img src={akashCasualImg} width={770} height={1024} alt="" />
+                <span>43+</span>
+              </div>
+              <div className="fd-sat-title">Build open source, daily.</div>
+              <p className="fd-sat-copy">
+                Upstream fixes &amp; tooling across GitHub repositories.
+              </p>
+            </aside>
+
+            <div className="fd-sat-meta fd-sat-meta-left">
+              <div className="fd-sat-line" aria-hidden="true" />
+              <p>
+                <strong>11 live projects</strong> documented across Web, 3D, and AI.
+              </p>
             </div>
 
-            <div className="fd-stage fd-hero-reveal" aria-label="Live Deployment Switcher">
-              <div className="fd-stage-tabs" role="tablist" aria-label="Featured Live Projects">
-                {STAGE_PROJECTS.map((project, idx) => (
-                  <button
-                    key={project.id}
-                    id={`hero-stage-tab-${project.id}`}
-                    type="button"
-                    role="tab"
-                    tabIndex={idx === activeIndex ? 0 : -1}
-                    aria-selected={idx === activeIndex}
-                    aria-controls="hero-stage-panel"
-                    className={`fd-stage-tab ${idx === activeIndex ? "is-active" : ""}`}
-                    onClick={() => setActiveIndex(idx)}
-                    onKeyDown={(event) => handleStageKeyDown(event, idx)}
-                  >
-                    <span translate="no">{project.title}</span>
-                  </button>
-                ))}
-              </div>
+            <div className="fd-sat-meta fd-sat-meta-right">
+              <div className="fd-sat-star" aria-hidden="true">✦</div>
+              <p>
+                Less clutter.
+                <br />
+                Sharper engineering.
+              </p>
+            </div>
 
-              <div
-                key={current.id}
-                id="hero-stage-panel"
-                role="tabpanel"
-                aria-labelledby={`hero-stage-tab-${current.id}`}
-                className="fd-stage-swap"
-              >
-                <div className="fd-stage-frame">
-                  <img
-                    src={current.imgPath}
-                    width={1280}
-                    height={800}
-                    fetchPriority="high"
-                    alt={`${current.title} application preview`}
-                  />
-                </div>
+            <div className="fd-portrait-center">
+              <img
+                src={akashHeroImg}
+                width={790}
+                height={1024}
+                fetchPriority="high"
+                alt="Portrait of Akash in dark blazer"
+                className="fd-hero-portrait"
+              />
+            </div>
 
-                <div className="fd-stage-caption">
-                  <div>
-                    <h2 className="fd-stage-title" translate="no">
-                      {current.title}
-                    </h2>
-                    <p className="fd-stage-desc">{current.subtitle}</p>
-                  </div>
-                  <div className="fd-actions">
-                    {current.demoLink && (
-                      <a
-                        href={current.demoLink}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="fd-btn fd-btn-primary fd-btn-sm"
-                      >
-                        Open Live Site
-                      </a>
-                    )}
-                    <button
-                      type="button"
-                      className="fd-btn fd-btn-secondary fd-btn-sm"
-                      onClick={() => openProject(current.id)}
-                    >
-                      Case Study
-                    </button>
-                  </div>
-                </div>
-              </div>
+            <div className="fd-glass-orbit">
+              {ORBIT_CARDS.map((card) => (
+                <button
+                  key={card.id}
+                  type="button"
+                  className={`fd-glass-card fd-glass-${card.slot}`}
+                  onClick={() => openProject(card.id)}
+                >
+                  <span className={`fd-glass-badge fd-tone-${card.tone}`} aria-hidden="true">
+                    {card.badge}
+                  </span>
+                  <span className="fd-glass-text">
+                    <strong translate="no">{card.title}</strong>
+                    <span>{card.subtitle}</span>
+                  </span>
+                </button>
+              ))}
             </div>
           </div>
         </div>

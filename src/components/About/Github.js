@@ -17,7 +17,7 @@ function Github() {
             username="Akash-C17"
             blockSize={15}
             blockMargin={5}
-            color="#42307d"
+            color="#121214"
             fontSize={15}
             colorScheme="light"
           />

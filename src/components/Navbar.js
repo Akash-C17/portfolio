@@ -5,6 +5,7 @@ function NavBar() {
   const location = useLocation();
   const current = location.pathname;
   const [progress, setProgress] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     let rafId = null;
@@ -12,9 +13,11 @@ function NavBar() {
     const updateProgress = () => {
       rafId = null;
       const doc = document.documentElement;
+      const y = window.scrollY;
       const maxScroll = doc.scrollHeight - window.innerHeight;
-      const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+      const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, y / maxScroll)) : 0;
       setProgress(ratio);
+      setScrolled(y > 24);
     };
 
     const handleScroll = () => {
@@ -35,11 +38,12 @@ function NavBar() {
   }, [current]);
 
   return (
-    <header className="fd-header">
+    <header className={`fd-header ${scrolled ? "is-scrolled" : ""}`}>
       <div className="fd-container fd-header-inner">
         <Link to="/" className="fd-brand" rel="home" translate="no">
           Akash
         </Link>
+
         <nav className="fd-nav" aria-label="Primary">
           <Link to="/" aria-current={current === "/" ? "page" : undefined}>
             Overview
@@ -57,6 +61,10 @@ function NavBar() {
             GitHub
           </a>
         </nav>
+
+        <a href="mailto:cakashpvt@gmail.com" className="fd-nav-cta">
+          Get in Touch
+        </a>
       </div>
       <div className="fd-scroll-track" aria-hidden="true">
         <div

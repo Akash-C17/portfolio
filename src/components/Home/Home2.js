@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import CopyEmailButton from "../CopyEmailButton";
+import { useScrollReveal } from "../../hooks/useScrollReveal";
 import {
   CATEGORIES,
   OPEN_SOURCE_HIGHLIGHTS,
@@ -68,6 +69,8 @@ function Home2({ onInspect }) {
   const rawCategory = searchParams.get("category");
   const selectedCategory = CATEGORIES.includes(rawCategory) ? rawCategory : "All";
   const query = searchParams.get("q") || "";
+
+  useScrollReveal(`${selectedDiscipline}|${selectedCategory}|${query}`);
 
   useEffect(() => {
     const handleShortcut = (event) => {
@@ -178,7 +181,7 @@ function Home2({ onInspect }) {
 
   return (
     <>
-      <section className="fd-band-ice" aria-labelledby="discipline-heading">
+      <section className="fd-band-ice" aria-labelledby="discipline-heading" data-reveal="">
         <div className="fd-container">
           <div className="fd-section-head">
             <div>
@@ -291,7 +294,7 @@ function Home2({ onInspect }) {
         </div>
       </section>
 
-      <section className="fd-band-white" aria-labelledby="archive-heading">
+      <section className="fd-band-white" aria-labelledby="archive-heading" data-reveal="">
         <div className="fd-container">
           <div className="fd-section-head">
             <div>
@@ -375,7 +378,7 @@ function Home2({ onInspect }) {
 
       <CreativeBench />
 
-      <section className="fd-band-navy" aria-labelledby="oss-heading">
+      <section className="fd-band-navy" aria-labelledby="oss-heading" data-reveal="">
         <div className="fd-container">
           <div className="fd-oss-grid">
             <div>
@@ -388,7 +391,7 @@ function Home2({ onInspect }) {
 
               {echoProject && (
                 <div className="fd-featured-box">
-                  <div className="fd-meta-line" style={{ color: "#e4bf62" }}>
+                  <div className="fd-meta-line" style={{ color: "#e2be69" }}>
                     Featured Research Pipeline
                   </div>
                   <h3 className="fd-h3" translate="no">
@@ -445,7 +448,7 @@ function Home2({ onInspect }) {
         </div>
       </section>
 
-      <section className="fd-band-white" aria-labelledby="background-heading">
+      <section className="fd-band-white" aria-labelledby="background-heading" data-reveal="">
         <div className="fd-container">
           <div className="fd-profile-grid">
             <div>

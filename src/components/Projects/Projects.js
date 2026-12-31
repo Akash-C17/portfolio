@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import ProjectCards from "./ProjectCards";
 import ProjectDrawer from "./ProjectDrawer";
+import { useScrollReveal } from "../../hooks/useScrollReveal";
 import { CATEGORIES, PROJECTS } from "../../data/portfolioData";
 
 function Projects() {
@@ -11,6 +12,8 @@ function Projects() {
   const selectedCategory = CATEGORIES.includes(rawCategory) ? rawCategory : "All";
   const query = searchParams.get("q") || "";
   const activeProjectId = searchParams.get("project");
+
+  useScrollReveal(`${selectedCategory}|${query}`);
 
   const inspectedProject = useMemo(
     () => PROJECTS.find((p) => p.id === activeProjectId) || null,
@@ -64,7 +67,7 @@ function Projects() {
         </div>
       </section>
 
-      <section className="fd-band-white">
+      <section className="fd-band-white" data-reveal="">
         <div className="fd-container">
           <div className="fd-toolbar">
             <div className="fd-pill-row" role="group" aria-label="Filter projects by category">
