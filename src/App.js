@@ -10,19 +10,15 @@ import {
   Route,
   Routes,
   Navigate,
-  useLocation,
 } from "react-router-dom";
 import ScrollToTop from "./components/ScrollToTop";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./style.css";
 
 function AppShell() {
-  const location = useLocation();
-  const isHome = location.pathname === "/";
-
   return (
-    <div className="taste-app">
-      {!isHome && <Navbar />}
+    <div className="fd-app">
+      <Navbar />
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<Home />} />

@@ -6,381 +6,337 @@ import {
   OPEN_SOURCE_HIGHLIGHTS,
   PROJECTS,
 } from "../../data/portfolioData";
+import ProjectCards from "../Projects/ProjectCards";
 
-const AXIS_PAIRS = [
+const DISCIPLINES = [
   {
-    id: "spatial",
-    label: "3D & Spatial Web",
-    heading: "Two approaches to 3D on the web.",
-    copy: "MergeForge maps 99 open-source repositories onto a 3D Fibonacci node sphere for quick issue discovery, while Hearth & Table models an interactive page-turning menu in React Three Fiber.",
-    left: PROJECTS[0],
-    right: PROJECTS[1],
+    id: "3D & Creative",
+    label: "3D & Creative",
+    summary:
+      "Browser canvases built with WebGL, Three.js, and custom canvas pipelines where interaction and rendering performance drive the interface.",
+    pairIds: ["3d-foodmenu", "text-glyph"],
   },
   {
-    id: "commerce",
-    label: "Full-Stack & Storefronts",
-    heading: "Regional commerce built for speed.",
-    copy: "Namma Dakshin runs multi-step React dining orders and branch maps, while BazaarKart delivers an Indian storefront with zero runtime framework dependencies.",
-    left: PROJECTS[3],
-    right: PROJECTS[4],
+    id: "Full-Stack",
+    label: "Full-Stack",
+    summary:
+      "Production React and Next.js applications spanning marketplace state, project discovery workflows, and regional cultural directories.",
+    pairIds: ["projecthub", "namma-dakshin"],
   },
   {
-    id: "ai",
-    label: "AI & Decision Systems",
-    heading: "Explainable models and product prioritization.",
-    copy: "EchoLV-XAI pairs cardiac U-Net++ segmentation with Grad-CAM and SHAP attributions, while PRIORA AI structures product trade-offs with ROI scoring.",
-    left: PROJECTS[5],
-    right: PROJECTS[6],
+    id: "AI & ML",
+    label: "AI & ML",
+    summary:
+      "Explainable ML research interfaces, local-first AI prioritization tools, and NLP classification pipelines.",
+    pairIds: ["echolv-xai", "priora-ai"],
   },
 ];
 
 function Home2() {
-  const [seqId, setSeqId] = useState(PROJECTS[0].id);
-  const [axisId, setAxisId] = useState(AXIS_PAIRS[0].id);
-  const [indexCat, setIndexCat] = useState("All");
-  const [indexQuery, setIndexQuery] = useState("");
+  const [selectedDiscipline, setSelectedDiscipline] = useState(DISCIPLINES[0].id);
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [query, setQuery] = useState("");
 
-  const seqItem = PROJECTS.find((p) => p.id === seqId) || PROJECTS[0];
-  const activeAxis = AXIS_PAIRS.find((a) => a.id === axisId) || AXIS_PAIRS[0];
-  const hearthItem = PROJECTS[1];
-  const echoItem = PROJECTS[5];
+  const activeDiscipline = useMemo(
+    () => DISCIPLINES.find((item) => item.id === selectedDiscipline) || DISCIPLINES[0],
+    [selectedDiscipline]
+  );
 
-  const filteredIndex = useMemo(() => {
-    const q = indexQuery.trim().toLowerCase();
-    return PROJECTS.filter((p) => {
-      if (indexCat !== "All" && p.category !== indexCat) return false;
-      if (
-        q &&
-        !p.title.toLowerCase().includes(q) &&
-        !p.stack.join(" ").toLowerCase().includes(q) &&
-        !p.description.toLowerCase().includes(q)
-      ) {
-        return false;
-      }
-      return true;
+  const disciplineProjects = useMemo(
+    () =>
+      activeDiscipline.pairIds
+        .map((id) => PROJECTS.find((project) => project.id === id))
+        .filter(Boolean),
+    [activeDiscipline]
+  );
+
+  const filteredProjects = useMemo(() => {
+    const trimmed = query.trim().toLowerCase();
+    return PROJECTS.filter((project) => {
+      const matchesCategory =
+        selectedCategory === "All" || project.category === selectedCategory;
+      if (!matchesCategory) return false;
+      if (!trimmed) return true;
+      const haystack = `${project.title} ${project.subtitle} ${project.description} ${project.stack.join(
+        " "
+      )}`.toLowerCase();
+      return haystack.includes(trimmed);
     });
-  }, [indexCat, indexQuery]);
+  }, [selectedCategory, query]);
+
+  const echoProject = useMemo(
+    () => PROJECTS.find((project) => project.id === "echolv-xai"),
+    []
+  );
 
   return (
-    <div className="ts-flow">
-      {/* Piece 2: Sequence — Selected Deployments */}
-      <section className="ts-band-paper" aria-label="Selected deployments">
-        <div className="ts-grid-piece piece-2">
-          <div className="records">
-            <h2 className="ts-heading" style={{ marginBottom: "1.5rem" }}>
-              Recent live deployments
-            </h2>
-            <div className="ts-seq-list">
-              {PROJECTS.slice(0, 5).map((item) => (
+    <>
+      <section className="fd-band-ice" aria-labelledby="discipline-heading">
+        <div className="fd-container">
+          <div className="fd-section-head">
+            <div>
+              <h2 id="discipline-heading" className="fd-h2">
+                Compare paired builds across domains
+              </h2>
+              <p className="fd-copy">{activeDiscipline.summary}</p>
+            </div>
+
+            <div className="fd-pill-row" role="tablist" aria-label="Engineering disciplines">
+              {DISCIPLINES.map((discipline) => (
                 <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setSeqId(item.id)}
-                  className={`ts-seq-row ${seqItem.id === item.id ? "active" : ""}`}
-                >
-                  <span className="ts-seq-title">{item.title}</span>
-                  <span className="ts-seq-meta">{item.stack.join(" · ")}</span>
-                  <span className="ts-seq-link">{item.year}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="work">
-            <div className="ts-plate">
-              <img src={seqItem.imgPath} alt={seqItem.title} />
-            </div>
-            <div className="ts-pinboard-caption">
-              <div>
-                <strong>{seqItem.title}</strong> ·{" "}
-                <span>{seqItem.description}</span>
-              </div>
-              {seqItem.demoLink ? (
-                <a
-                  href={seqItem.demoLink}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="ts-inline-link"
-                >
-                  Open site
-                </a>
-              ) : null}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Piece 3: Choice — Compare Two Views on One Axis (Swapped Deep Ground) */}
-      <section className="ts-band-deep" aria-label="Architecture comparisons">
-        <div className="ts-grid-piece piece-3">
-          <h2 className="heading ts-heading">{activeAxis.heading}</h2>
-
-          <div className="context">
-            <div className="ts-choice-tabs" role="tablist" aria-label="Project comparison">
-              {AXIS_PAIRS.map((pair) => (
-                <button
-                  key={pair.id}
+                  key={discipline.id}
                   type="button"
                   role="tab"
-                  aria-selected={axisId === pair.id}
-                  onClick={() => setAxisId(pair.id)}
-                  className={`ts-choice-btn ${axisId === pair.id ? "active" : ""}`}
+                  aria-selected={discipline.id === selectedDiscipline}
+                  className={`fd-pill ${
+                    discipline.id === selectedDiscipline ? "is-active" : ""
+                  }`}
+                  onClick={() => setSelectedDiscipline(discipline.id)}
                 >
-                  {pair.label}
+                  {discipline.label}
                 </button>
               ))}
             </div>
-            <p className="ts-copy">{activeAxis.copy}</p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "1.25rem" }}>
-              <a
-                href={activeAxis.left.demoLink || activeAxis.left.ghLink}
-                target="_blank"
-                rel="noreferrer"
-                className="ts-btn"
-              >
-                Inspect {activeAxis.left.title}
-              </a>
-              <a
-                href={activeAxis.right.demoLink || activeAxis.right.ghLink}
-                target="_blank"
-                rel="noreferrer"
-                className="ts-btn ts-btn-ghost"
-              >
-                Inspect {activeAxis.right.title}
-              </a>
-            </div>
           </div>
 
-          <div className="work">
-            <div className="ts-plate">
-              <img src={activeAxis.left.imgPath} alt={activeAxis.left.title} />
-            </div>
-            <div className="ts-pinboard-caption" style={{ color: "var(--deep-ink)" }}>
-              <strong style={{ color: "var(--deep-ink)" }}>{activeAxis.left.title}</strong>
-              <span style={{ color: "var(--deep-muted)" }}>{activeAxis.left.stack.slice(0, 3).join(" · ")}</span>
-            </div>
-          </div>
-
-          <div className="other">
-            <div className="ts-plate">
-              <img src={activeAxis.right.imgPath} alt={activeAxis.right.title} />
-            </div>
-            <div className="ts-pinboard-caption" style={{ color: "var(--deep-ink)" }}>
-              <strong style={{ color: "var(--deep-ink)" }}>{activeAxis.right.title}</strong>
-              <span style={{ color: "var(--deep-muted)" }}>{activeAxis.right.stack.slice(0, 3).join(" · ")}</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Piece 4: Detail Plate on Paper */}
-      <section className="ts-band-paper" aria-label="Featured 3D study">
-        <div className="ts-grid-piece piece-4">
-          <div className="work">
-            <div className="ts-plate">
-              <img src={hearthItem.imgPath} alt="Hearth & Table 3D Menu" />
-            </div>
-          </div>
-          <div className="context">
-            <h2 className="ts-heading" style={{ fontSize: "clamp(1.5rem, 2.4vw, 2.2rem)", marginBottom: "0.65rem" }}>
-              Hearth &amp; Table 3D Menu
-            </h2>
-            <p className="ts-copy">
-              Built with React 19, TypeScript, and React Three Fiber. Visitors turn pages
-              between Starters, Mains, Desserts, Drinks, and Indian Kitchen directly on a
-              floating 3D book surface, deployed via GitHub Actions.
-            </p>
-            <div style={{ marginTop: "1rem", display: "flex", gap: "1rem" }}>
-              <a href={hearthItem.demoLink} target="_blank" rel="noreferrer" className="ts-inline-link">
-                Open 3D menu
-              </a>
-              <a href={hearthItem.ghLink} target="_blank" rel="noreferrer" className="ts-inline-link">
-                Read source
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Piece 5: New Context — AI Research & Open-Source Contributions (Deep Ground) */}
-      <section className="ts-band-deep" aria-label="Applied AI and open source">
-        <div className="ts-grid-piece piece-5">
-          <h2 className="heading ts-heading">
-            Applied AI &amp; open source.
-          </h2>
-          <div className="work ts-research-grid">
-            <div>
-              <div className="ts-plate">
-                <img src={echoItem.imgPath} alt="EchoLV-XAI Architecture" />
-              </div>
-              <p className="ts-copy" style={{ marginTop: "1rem" }}>
-                EchoLV-XAI pairs U-Net / U-Net++ Left Ventricle segmentation with ResNet-18
-                classification, exposing Grad-CAM saliency maps and SHAP attributions for
-                clinical interpretability.
-              </p>
-              <div style={{ marginTop: "0.9rem" }}>
-                <a href={echoItem.ghLink} target="_blank" rel="noreferrer" className="ts-inline-link">
-                  Inspect EchoLV-XAI on GitHub
-                </a>
-              </div>
-            </div>
-
-            <div>
-              <div style={{ fontSize: "1.05rem", fontWeight: 600, marginBottom: "0.85rem" }}>
-                Recent Open-Source Contributions
-              </div>
-              <div className="ts-pr-list">
-                {OPEN_SOURCE_HIGHLIGHTS.map((pr) => (
-                  <div key={pr.repo} className="ts-pr-row">
-                    <div className="ts-pr-repo">{pr.repo}</div>
-                    <div style={{ color: "var(--deep-muted)", marginTop: "0.2rem" }}>
-                      {pr.note}
-                    </div>
+          <div className="fd-explorer-grid">
+            {disciplineProjects.map((project) => (
+              <article key={project.id} className="fd-compare-card">
+                <div className="fd-compare-media">
+                  <img src={project.imgPath} alt={`${project.title} preview`} loading="lazy" />
+                </div>
+                <div className="fd-compare-body">
+                  <div className="fd-meta-line">
+                    {project.category} — {project.year}
                   </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Piece 6: Full Project Index on Paper */}
-      <section className="ts-band-paper" aria-label="Complete project directory">
-        <div className="ts-grid-piece piece-6">
-          <div className="records">
-            <h2 className="ts-heading" style={{ marginBottom: "1.25rem" }}>
-              Project directory
-            </h2>
-
-            <div className="ts-index-controls">
-              <div className="ts-filter-row">
-                {CATEGORIES.map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setIndexCat(cat)}
-                    className={`ts-filter-pill ${indexCat === cat ? "active" : ""}`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-              <input
-                type="search"
-                value={indexQuery}
-                onChange={(e) => setIndexQuery(e.target.value)}
-                placeholder="Filter by name or stack"
-                aria-label="Filter projects by name or stack"
-                className="ts-search-input"
-              />
-            </div>
-
-            <div className="ts-index-table">
-              {filteredIndex.map((p) => (
-                <div key={p.id} className="ts-index-row">
-                  <div>
-                    <strong style={{ fontSize: "1.05rem" }}>{p.title}</strong>
-                    <div style={{ fontSize: "0.84rem", color: "var(--ink-muted)" }}>
-                      {p.category}
-                    </div>
+                  <h3 className="fd-h3">{project.title}</h3>
+                  <p className="fd-project-subtitle">{project.subtitle}</p>
+                  <p className="fd-copy">{project.description}</p>
+                  <div className="fd-stack-list">
+                    {project.stack.map((tech) => (
+                      <span key={tech} className="fd-tag">
+                        {tech}
+                      </span>
+                    ))}
                   </div>
-                  <div style={{ fontSize: "0.9rem", color: "var(--ink-muted)" }}>
-                    {p.stack.join(" · ")}
-                  </div>
-                  <div style={{ fontSize: "0.92rem", color: "var(--ink-muted)" }}>
-                    {p.subtitle}
-                  </div>
-                  <div className="ts-index-actions">
-                    <a
-                      href={p.ghLink}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="ts-inline-link"
-                    >
-                      Source
-                    </a>
-                    {p.demoLink && (
+                  <div className="fd-actions">
+                    {project.demoLink && (
                       <a
-                        href={p.demoLink}
+                        href={project.demoLink}
                         target="_blank"
                         rel="noreferrer"
-                        className="ts-inline-link"
+                        className="fd-btn fd-btn-primary fd-btn-sm"
                       >
-                        Live demo
+                        Open live site
                       </a>
                     )}
+                    <a
+                      href={project.ghLink}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="fd-btn fd-btn-secondary fd-btn-sm"
+                    >
+                      Read source
+                    </a>
                   </div>
                 </div>
-              ))}
-            </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Piece 7: Role, Leadership & Technical Stack */}
-      <section className="ts-band-paper" style={{ paddingTop: 0 }} aria-label="Role and technical stack">
-        <div className="ts-grid-piece piece-7">
-          <div className="work">
-            <h2 className="ts-heading" style={{ fontSize: "clamp(1.4rem, 2.2vw, 2rem)", marginBottom: "0.75rem" }}>
-              Engineering &amp; Leadership
-            </h2>
-            <p className="ts-copy">
-              <strong>B.Tech Artificial Intelligence &amp; Data Science</strong>
-              <br />
-              Takshashila University, Tindivanam (2023–2027 · CGPA 7.85/10)
-            </p>
-            <p className="ts-copy" style={{ marginTop: "0.9rem" }}>
-              <strong>President, AI &amp; Data Science Association</strong>
-              <br />
-              Organizer for Auristra 2026 &amp; TU 24-Hour Hackathon, and Lead Coordinator
-              for Smart India Hackathon (SIH).
-            </p>
-          </div>
-
-          <div className="context">
-            <h2 className="ts-heading" style={{ fontSize: "clamp(1.4rem, 2.2vw, 2rem)" }}>
-              Core Stack
-            </h2>
-            <div className="ts-stack-list">
-              {CORE_STACK.map((tech) => (
-                <span key={tech} className="ts-stack-item">
-                  {tech}
-                </span>
-              ))}
+      <section className="fd-band-white" aria-labelledby="archive-heading">
+        <div className="fd-container">
+          <div className="fd-section-head">
+            <div>
+              <h2 id="archive-heading" className="fd-h2">
+                Selected projects and experiments
+              </h2>
+              <p className="fd-copy">
+                Filter all eleven builds by category or search across titles, architectures, and libraries.
+              </p>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Piece 9: Closing Enquiry (Deep Ground) */}
-      <section className="ts-band-deep" aria-label="Contact and next steps">
-        <div className="ts-grid-piece piece-9">
-          <h2 className="heading ts-heading">
-            Let’s build software together.
-          </h2>
-          <p className="context ts-copy">
-            Based in Tamil Nadu, India. Write directly for internships, full-stack
-            product builds, or applied machine learning work.
-          </p>
-          <div className="action">
-            <a href="mailto:cakashpvt@gmail.com" className="ts-btn">
-              Email cakashpvt@gmail.com
-            </a>
-            <Link to="/resume" className="ts-btn ts-btn-ghost">
-              Read resume
+            <Link to="/project" className="fd-btn fd-btn-secondary fd-btn-sm">
+              Open dedicated archive page
             </Link>
-            <a
-              href="https://www.linkedin.com/in/akashcdaeng"
-              target="_blank"
-              rel="noreferrer"
-              className="ts-btn ts-btn-ghost"
-            >
-              LinkedIn
-            </a>
+          </div>
+
+          <div className="fd-toolbar">
+            <div className="fd-pill-row" role="group" aria-label="Filter projects by category">
+              {CATEGORIES.map((category) => (
+                <button
+                  key={category}
+                  type="button"
+                  aria-pressed={selectedCategory === category}
+                  className={`fd-pill ${selectedCategory === category ? "is-active" : ""}`}
+                  onClick={() => setSelectedCategory(category)}
+                >
+                  {category}
+                </button>
+              ))}
+            </div>
+
+            <input
+              type="search"
+              className="fd-search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search title, stack, or focus"
+              aria-label="Search projects"
+            />
+          </div>
+
+          {filteredProjects.length === 0 ? (
+            <div className="fd-empty-state">
+              No projects match your current filter. Clear the search query or switch back to All.
+            </div>
+          ) : (
+            <div className="fd-archive-grid">
+              {filteredProjects.map((project) => (
+                <ProjectCards key={project.id} project={project} />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="fd-band-navy" aria-labelledby="oss-heading">
+        <div className="fd-container">
+          <div className="fd-oss-grid">
+            <div>
+              <h2 id="oss-heading" className="fd-h2">
+                Open-source fixes and AI research
+              </h2>
+              <p className="fd-lead">
+                Beyond personal apps, I maintain explainability tooling and contribute bug fixes, documentation, and testing improvements to external repositories.
+              </p>
+
+              {echoProject && (
+                <div className="fd-featured-box">
+                  <div className="fd-meta-line" style={{ color: "#e0b84c" }}>
+                    Featured repository
+                  </div>
+                  <h3 className="fd-h3">{echoProject.title}</h3>
+                  <p className="fd-copy">{echoProject.description}</p>
+                  <div className="fd-stack-list">
+                    {echoProject.stack.map((tech) => (
+                      <span key={tech} className="fd-tag">
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="fd-actions">
+                    <a
+                      href={echoProject.ghLink}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="fd-btn fd-btn-secondary fd-btn-sm"
+                    >
+                      Inspect EchoLV-XAI
+                    </a>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div>
+              <h3 className="fd-h3" style={{ marginBottom: 16 }}>
+                Recent pull requests and upstream contributions
+              </h3>
+              <div className="fd-pr-ledger">
+                {OPEN_SOURCE_HIGHLIGHTS.map((item) => (
+                  <div key={item.repo} className="fd-pr-row">
+                    <div className="fd-pr-repo">{item.repo}</div>
+                    <div className="fd-pr-note">{item.note}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
-    </div>
+
+      <section className="fd-band-white" aria-labelledby="background-heading">
+        <div className="fd-container">
+          <div className="fd-profile-grid">
+            <div>
+              <h2 id="background-heading" className="fd-h2">
+                Education, leadership, and core stack
+              </h2>
+              <p className="fd-lead">
+                Currently pursuing a Bachelor of Technology in Artificial Intelligence and Data Science while leading campus engineering events and technical workshops.
+              </p>
+
+              <div className="fd-info-block">
+                <h3 className="fd-h3">Academic profile</h3>
+                <ul className="fd-info-list">
+                  <li>
+                    <strong>Takshashila University</strong> — B.Tech in Artificial Intelligence and Data Science (2023–2027)
+                  </li>
+                  <li>
+                    <strong>Cumulative GPA</strong> — 7.85 / 10
+                  </li>
+                  <li>
+                    <strong>Focus areas</strong> — Full-stack web engineering, interactive WebGL, and explainable ML pipelines
+                  </li>
+                </ul>
+              </div>
+
+              <div className="fd-info-block">
+                <h3 className="fd-h3">Campus leadership</h3>
+                <ul className="fd-info-list">
+                  <li>President, AI and Data Science Department Association</li>
+                  <li>Organizer, Auristra 2026 Technical Symposium</li>
+                  <li>Lead Coordinator, Smart India Hackathon (SIH) internal rounds</li>
+                </ul>
+              </div>
+            </div>
+
+            <div>
+              <div className="fd-info-block">
+                <h3 className="fd-h3">Core technologies</h3>
+                <p className="fd-copy">
+                  Libraries, runtimes, and tools used across shipped projects and current coursework.
+                </p>
+                <div className="fd-stack-list" style={{ marginBottom: 0 }}>
+                  {CORE_STACK.map((tool) => (
+                    <span key={tool} className="fd-tag">
+                      {tool}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="fd-contact-panel">
+                <div>
+                  <h3 className="fd-h3">Start a conversation</h3>
+                  <p className="fd-copy">
+                    Available for software engineering internships, collaborative builds, and research projects.
+                  </p>
+                </div>
+                <div className="fd-actions">
+                  <a
+                    href="mailto:akashaadhi17@gmail.com"
+                    className="fd-btn fd-btn-primary fd-btn-sm"
+                  >
+                    Send email
+                  </a>
+                  <a
+                    href="https://github.com/Akash-C17"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="fd-btn fd-btn-secondary fd-btn-sm"
+                  >
+                    GitHub profile
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
 

@@ -3,21 +3,27 @@ import GitHubCalendar from "react-github-calendar";
 
 function Github() {
   return (
-    <div style={{ color: "var(--ink)" }}>
-      <h2 className="ts-heading" style={{ fontSize: "clamp(1.5rem, 2.4vw, 2.2rem)", marginBottom: "1.5rem" }}>
-        GitHub Contributions
-      </h2>
-      <div style={{ overflowX: "auto" }}>
-        <GitHubCalendar
-          username="Akash-C17"
-          blockSize={15}
-          blockMargin={5}
-          color="#234d2c"
-          fontSize={15}
-          colorScheme="light"
-        />
+    <section className="fd-band-ice" aria-labelledby="github-activity-heading">
+      <div className="fd-container">
+        <h2 id="github-activity-heading" className="fd-h2">
+          Daily commit and pull-request cadence
+        </h2>
+        <p className="fd-lead">
+          Commit activity synced from GitHub profile Akash-C17.
+        </p>
+
+        <div className="fd-calendar-shell">
+          <GitHubCalendar
+            username="Akash-C17"
+            blockSize={15}
+            blockMargin={5}
+            color="#1b49a8"
+            fontSize={15}
+            colorScheme="light"
+          />
+        </div>
       </div>
-    </div>
+    </section>
   );
 }
 

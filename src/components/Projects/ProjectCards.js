@@ -1,35 +1,46 @@
 import React from "react";
 
-function ProjectCards(props) {
+function ProjectCards({ project }) {
   return (
-    <article className="ts-project-item">
-      <div className="ts-plate">
-        <img src={props.imgPath} alt={props.title} />
+    <article className="fd-project-card">
+      <div className="fd-project-media">
+        <img src={project.imgPath} alt={`${project.title} preview`} loading="lazy" />
       </div>
-      <h2 className="ts-project-item-title">{props.title}</h2>
-      <div className="ts-project-item-stack">
-        {props.tags ? props.tags.join(" · ") : ""}
-      </div>
-      <p className="ts-project-item-desc">{props.description}</p>
-      <div className="ts-index-actions">
-        <a
-          href={props.ghLink}
-          target="_blank"
-          rel="noreferrer"
-          className="ts-btn ts-btn-ghost"
-        >
-          GitHub Source
-        </a>
-        {!props.isBlog && props.demoLink && (
+      <div className="fd-project-body">
+        <div className="fd-project-top">
+          <div className="fd-meta-line">{project.category}</div>
+          <span className="fd-project-year">{project.year}</span>
+        </div>
+        <h3 className="fd-h3">{project.title}</h3>
+        <p className="fd-project-subtitle">{project.subtitle}</p>
+        <p className="fd-copy">{project.description}</p>
+        <div className="fd-stack-list">
+          {project.stack.map((tech) => (
+            <span key={tech} className="fd-tag">
+              {tech}
+            </span>
+          ))}
+        </div>
+        <div className="fd-actions">
+          {project.demoLink && (
+            <a
+              href={project.demoLink}
+              target="_blank"
+              rel="noreferrer"
+              className="fd-btn fd-btn-primary fd-btn-sm"
+            >
+              Open live site
+            </a>
+          )}
           <a
-            href={props.demoLink}
+            href={project.ghLink}
             target="_blank"
             rel="noreferrer"
-            className="ts-btn"
+            className="fd-btn fd-btn-secondary fd-btn-sm"
           >
-            Live Demo
+            Read source
           </a>
-        )}
+        </div>
       </div>
     </article>
   );

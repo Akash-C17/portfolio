@@ -1,72 +1,76 @@
 import React, { useMemo, useState } from "react";
-import ProjectCard from "./ProjectCards";
+import ProjectCards from "./ProjectCards";
 import { CATEGORIES, PROJECTS } from "../../data/portfolioData";
 
 function Projects() {
-  const [activeCat, setActiveCat] = useState("All");
+  const [selectedCategory, setSelectedCategory] = useState("All");
   const [query, setQuery] = useState("");
 
-  const visibleProjects = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return PROJECTS.filter((p) => {
-      if (activeCat !== "All" && p.category !== activeCat) return false;
-      if (
-        q &&
-        !p.title.toLowerCase().includes(q) &&
-        !p.stack.join(" ").toLowerCase().includes(q) &&
-        !p.description.toLowerCase().includes(q)
-      ) {
-        return false;
-      }
-      return true;
+  const filtered = useMemo(() => {
+    const trimmed = query.trim().toLowerCase();
+    return PROJECTS.filter((project) => {
+      const matchesCategory =
+        selectedCategory === "All" || project.category === selectedCategory;
+      if (!matchesCategory) return false;
+      if (!trimmed) return true;
+      const haystack = `${project.title} ${project.subtitle} ${project.description} ${project.stack.join(
+        " "
+      )}`.toLowerCase();
+      return haystack.includes(trimmed);
     });
-  }, [activeCat, query]);
+  }, [selectedCategory, query]);
 
   return (
-    <main className="ts-page-wrap">
-      <h1 className="ts-heading">Selected Projects</h1>
-      <p className="ts-copy" style={{ marginTop: "0.75rem" }}>
-        Deployed web applications, interactive 3D interfaces, and applied AI prototypes
-        from GitHub.
-      </p>
-
-      <div className="ts-index-controls" style={{ marginTop: "2rem" }}>
-        <div className="ts-filter-row">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setActiveCat(cat)}
-              className={`ts-filter-pill ${activeCat === cat ? "active" : ""}`}
-            >
-              {cat}
-            </button>
-          ))}
+    <main>
+      <section className="fd-page-head">
+        <div className="fd-container">
+          <h1 className="fd-h1">All engineering work and experiments</h1>
+          <p className="fd-lead" style={{ marginBottom: 0 }}>
+            Web applications, interactive 3D canvases, and applied machine-learning tools published across GitHub and GitHub Pages.
+          </p>
         </div>
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search projects or stack"
-          aria-label="Search projects"
-          className="ts-search-input"
-        />
-      </div>
+      </section>
 
-      <div className="ts-gallery-grid">
-        {visibleProjects.map((project) => (
-          <ProjectCard
-            key={project.id}
-            imgPath={project.imgPath}
-            isBlog={false}
-            title={project.title}
-            tags={project.stack}
-            description={project.description}
-            ghLink={project.ghLink}
-            demoLink={project.demoLink}
-          />
-        ))}
-      </div>
+      <section className="fd-band-white">
+        <div className="fd-container">
+          <div className="fd-toolbar">
+            <div className="fd-pill-row" role="group" aria-label="Filter projects by category">
+              {CATEGORIES.map((category) => (
+                <button
+                  key={category}
+                  type="button"
+                  aria-pressed={selectedCategory === category}
+                  className={`fd-pill ${selectedCategory === category ? "is-active" : ""}`}
+                  onClick={() => setSelectedCategory(category)}
+                >
+                  {category}
+                </button>
+              ))}
+            </div>
+
+            <input
+              type="search"
+              className="fd-search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search title, stack, or focus"
+              aria-label="Search projects"
+            />
+          </div>
+
+          {filtered.length === 0 ? (
+            <div className="fd-empty-state">
+              No projects match your current filter. Clear the search query or select All.
+            </div>
+          ) : (
+            <div className="fd-archive-grid">
+              {filtered.map((project) => (
+                <ProjectCards key={project.id} project={project} />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
     </main>
   );
 }

@@ -23,7 +23,7 @@ export const PROJECTS = [
     title: "MergeForge",
     subtitle: "3D Open-Source Engineering Hub",
     category: "3D & Creative",
-    year: "Dec 2026",
+    year: "December 2026",
     imgPath: projectHub,
     stack: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS"],
     description:
@@ -36,7 +36,7 @@ export const PROJECTS = [
     title: "Hearth & Table",
     subtitle: "Floating 3D Restaurant Menu",
     category: "3D & Creative",
-    year: "Dec 2026",
+    year: "December 2026",
     imgPath: foodMenu3d,
     stack: ["React 19", "TypeScript", "Three.js", "React Three Fiber"],
     description:
@@ -49,7 +49,7 @@ export const PROJECTS = [
     title: "FloweryText",
     subtitle: "Generative Typography Studio",
     category: "3D & Creative",
-    year: "Dec 2026",
+    year: "December 2026",
     imgPath: textGlyph,
     stack: ["JavaScript", "HTML5 Canvas", "Generative Art"],
     description:
@@ -90,9 +90,9 @@ export const PROJECTS = [
     category: "AI & ML",
     year: "2026",
     imgPath: echolvXai,
-    stack: ["Python", "PyTorch", "U-Net++", "Grad-CAM & SHAP"],
+    stack: ["Python", "PyTorch", "U-Net++", "Grad-CAM", "SHAP"],
     description:
-      "Explainable AI research prototype for Left Ventricle segmentation (U-Net / U-Net++) and ResNet-18 echocardiogram classification with Grad-CAM and SHAP.",
+      "Explainable AI research prototype for Left Ventricle segmentation (U-Net and U-Net++) and ResNet-18 echocardiogram classification with Grad-CAM and SHAP.",
     ghLink: "https://github.com/Akash-C17/EchoLV-XAI",
   },
   {
@@ -162,10 +162,10 @@ export const PROJECTS = [
 
 export const OPEN_SOURCE_HIGHLIGHTS = [
   { repo: "openslop/openslop", note: "Fixed media thumbnail inset outline alignment (#1885)" },
-  { repo: "HarshDubey23/SELLABLE", note: "Decimal budget parsing & 500-char CLI intent validation (#453)" },
-  { repo: "harsha6107/mcp-hitl-guard", note: "Added SafeJsonlView.from_bytes() helper & docs (#88)" },
+  { repo: "HarshDubey23/SELLABLE", note: "Decimal budget parsing and 500-char CLI intent validation (#453)" },
+  { repo: "harsha6107/mcp-hitl-guard", note: "Added SafeJsonlView.from_bytes() helper and documentation (#88)" },
   { repo: "Veer376/browser-sense", note: "Added --reload and --stays listener flags (#58, #59)" },
-  { repo: "mohmad-dev/egypt-id-js", note: "Added governorate region & age-in-weeks helpers (#90)" },
+  { repo: "mohmad-dev/egypt-id-js", note: "Added governorate region and age-in-weeks helpers (#90)" },
   { repo: "daniel-b92/bruno-vs-code-extension", note: "Multiline description quote diagnostics fix" },
 ];
 
@@ -173,7 +173,7 @@ export const CORE_STACK = [
   "Python",
   "TypeScript",
   "JavaScript",
-  "SQL / PostgreSQL",
+  "SQL & PostgreSQL",
   "React.js",
   "Next.js",
   "Three.js",
