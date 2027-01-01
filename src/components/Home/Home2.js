@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import CopyEmailButton from "../CopyEmailButton";
 import { useScrollReveal } from "../../hooks/useScrollReveal";
@@ -50,14 +50,40 @@ const DISCIPLINES = [
 ];
 
 const XAI_PIPELINE = [
-  { stage: "Input", detail: "Echocardiogram frame" },
-  { stage: "Segment", detail: "U-Net / U-Net++ LV mask" },
-  { stage: "Classify", detail: "ResNet-18 inference" },
-  { stage: "Explain", detail: "Grad-CAM & SHAP overlay" },
+  {
+    stage: "Input",
+    detail: "Echocardiogram frame",
+    layer: "Stage 01 · Frame Preprocessing",
+    explanation:
+      "Normalizes grayscale cardiac ultrasound frames into consistent spatial tensors ahead of ventricle localization.",
+  },
+  {
+    stage: "Segment",
+    detail: "U-Net / U-Net++ LV mask",
+    layer: "Stage 02 · Encoder-Decoder Segmentation",
+    explanation:
+      "U-Net and nested U-Net++ models perform pixel-level Left Ventricle boundary extraction across echocardiograms.",
+  },
+  {
+    stage: "Classify",
+    detail: "ResNet-18 inference",
+    layer: "Stage 03 · Residual Classifier",
+    explanation:
+      "ResNet-18 echocardiogram classifier consumes segmented cardiac regions to generate calibrated diagnostic predictions.",
+  },
+  {
+    stage: "Explain",
+    detail: "Grad-CAM & SHAP overlay",
+    layer: "Stage 04 · Visual & Feature Attribution",
+    explanation:
+      "Combines Grad-CAM spatial activation maps with SHAP attribution layers to quantify regional contributions transparently.",
+  },
 ];
 
 function Home2({ onInspect }) {
   const [searchParams, setSearchParams] = useSearchParams();
+  const [activePipelineIdx, setActivePipelineIdx] = useState(0);
+  const [hoveredTech, setHoveredTech] = useState(null);
   const navigate = useNavigate();
 
   const rawDiscipline = searchParams.get("discipline");
@@ -113,20 +139,26 @@ function Home2({ onInspect }) {
     []
   );
 
-  const stackCounts = useMemo(() => {
+  const stackMatches = useMemo(() => {
     const counts = {};
+    const titles = {};
     STACK_GROUPS.forEach((grp) => {
       grp.items.forEach((item) => {
         const needle = item.query.toLowerCase();
-        counts[item.query] = PROJECTS.filter((p) =>
+        const hits = PROJECTS.filter((p) =>
           `${p.title} ${p.description} ${p.architecture || ""} ${p.stack.join(" ")}`
             .toLowerCase()
             .includes(needle)
-        ).length;
+        );
+        counts[item.query] = hits.length;
+        titles[item.query] = hits.map((p) => p.title);
       });
     });
-    return counts;
+    return { counts, titles };
   }, []);
+
+  const stackCounts = stackMatches.counts;
+  const activeStage = XAI_PIPELINE[activePipelineIdx] || XAI_PIPELINE[0];
 
   const activeDisciplineIndex = DISCIPLINES.findIndex(
     (d) => d.id === selectedDiscipline
@@ -228,13 +260,36 @@ function Home2({ onInspect }) {
                   </h3>
                   <p className="fd-copy">{echoProject.description}</p>
 
-                  <div className="fd-pipeline-flow" aria-label="EchoLV-XAI Processing Stages">
-                    {XAI_PIPELINE.map((step) => (
-                      <div key={step.stage} className="fd-pipeline-step">
-                        <div className="fd-pipeline-stage">{step.stage}</div>
-                        <div className="fd-pipeline-detail">{step.detail}</div>
-                      </div>
+                  <div className="fd-pipeline-flow" role="tablist" aria-label="EchoLV-XAI Processing Stages">
+                    {XAI_PIPELINE.map((step, idx) => (
+                      <button
+                        key={step.stage}
+                        type="button"
+                        role="tab"
+                        aria-selected={idx === activePipelineIdx}
+                        className={`fd-pipeline-step ${idx === activePipelineIdx ? "is-active" : ""}`}
+                        onClick={() => setActivePipelineIdx(idx)}
+                      >
+                        <span className="fd-pipeline-stage">{step.stage}</span>
+                        <span className="fd-pipeline-detail">{step.detail}</span>
+                      </button>
                     ))}
+                  </div>
+
+                  <div className="fd-pipeline-readout" role="tabpanel" aria-live="polite">
+                    <div className="fd-pipeline-readout-head">
+                      <span>{activeStage.layer}</span>
+                      <button
+                        type="button"
+                        className="fd-pipeline-next"
+                        onClick={() =>
+                          setActivePipelineIdx((prev) => (prev + 1) % XAI_PIPELINE.length)
+                        }
+                      >
+                        Next Stage ({activePipelineIdx + 1}/{XAI_PIPELINE.length})
+                      </button>
+                    </div>
+                    <p>{activeStage.explanation}</p>
                   </div>
 
                   <div className="fd-actions" style={{ marginTop: 18 }}>
@@ -264,12 +319,22 @@ function Home2({ onInspect }) {
               </h3>
               <div className="fd-pr-ledger">
                 {OPEN_SOURCE_HIGHLIGHTS.map((item) => (
-                  <div key={item.repo} className="fd-pr-row">
+                  <a
+                    key={item.repo}
+                    href={`https://github.com/${item.repo}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="fd-pr-row"
+                    aria-label={`Open ${item.repo} on GitHub`}
+                  >
                     <div className="fd-pr-repo" translate="no">
                       {item.repo}
                     </div>
-                    <div className="fd-pr-note">{item.note}</div>
-                  </div>
+                    <div className="fd-pr-note">
+                      <span>{item.note}</span>
+                      <span className="fd-pr-arrow" aria-hidden="true">↗</span>
+                    </div>
+                  </a>
                 ))}
               </div>
             </div>
@@ -316,8 +381,17 @@ function Home2({ onInspect }) {
             <div>
               <div className="fd-info-block" style={{ backgroundColor: "var(--fd-white)" }}>
                 <h3 className="fd-h3">Interactive Stack Matrix</h3>
-                <p className="fd-copy" style={{ marginBottom: 14 }}>
-                  Select any technology to open the Projects archive filtered to matching builds.
+                <p className="fd-copy fd-matrix-preview" aria-live="polite">
+                  {hoveredTech ? (
+                    <>
+                      <strong translate="no">{hoveredTech.label}</strong>
+                      {" — "}
+                      {(stackMatches.titles[hoveredTech.query] || []).slice(0, 3).join(", ") ||
+                        hoveredTech.note}
+                    </>
+                  ) : (
+                    "Hover or select any technology to preview matching builds and open the filtered archive."
+                  )}
                 </p>
 
                 <div className="fd-stack-matrix">
@@ -327,11 +401,16 @@ function Home2({ onInspect }) {
                       <div className="fd-stack-Matrix-items">
                         {grp.items.map((item) => {
                           const count = stackCounts[item.query] || 0;
+                          const isHovered = hoveredTech?.label === item.label;
                           return (
                             <button
                               key={item.label}
                               type="button"
-                              className="fd-matrix-btn"
+                              className={`fd-matrix-btn ${isHovered ? "is-active" : ""}`}
+                              onMouseEnter={() => setHoveredTech(item)}
+                              onMouseLeave={() => setHoveredTech(null)}
+                              onFocus={() => setHoveredTech(item)}
+                              onBlur={() => setHoveredTech(null)}
                               onClick={() =>
                                 navigate(`/project?q=${encodeURIComponent(item.query)}`)
                               }

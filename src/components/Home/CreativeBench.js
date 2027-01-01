@@ -6,6 +6,8 @@ const MODES = [
   { id: "grid", label: "Harmonic Grid" },
 ];
 
+const WORD_PRESETS = ["AKASH", "WEBGL", "PYTORCH", "SHADERS"];
+
 const POLY_VERTICES = [
   [0, 1.35, 0],
   [0, -1.35, 0],
@@ -42,15 +44,20 @@ function CreativeBench() {
     dragStartY: 0,
     rotX: 0.35,
     rotY: 0.55,
+    velX: 0,
+    velY: 0,
+    polarity: "repel",
     pulseEnergy: 0,
     pulseX: 0,
     pulseY: 0,
+    pulseRadius: 0,
     particles: [],
     particleCount: 0,
   });
 
   const [mode, setMode] = useState("bloom");
   const [word, setWord] = useState("AKASH");
+  const [polarity, setPolarity] = useState("repel");
   const [paused, setPaused] = useState(false);
   const [elementCount, setElementCount] = useState(0);
 
@@ -123,6 +130,10 @@ function CreativeBench() {
   }, [paused]);
 
   useEffect(() => {
+    stateRef.current.polarity = polarity;
+  }, [polarity]);
+
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
     const ctx = canvas.getContext("2d");
@@ -167,8 +178,9 @@ function CreativeBench() {
           const mdx = p.x - st.pointerX;
           const mdy = p.y - st.pointerY;
           const mdist = Math.hypot(mdx, mdy);
-          if (mdist < 76 && mdist > 0.5) {
-            const push = ((76 - mdist) / 76) * 2.4;
+          if (mdist < 88 && mdist > 0.5) {
+            const sign = st.polarity === "attract" ? -0.75 : 1;
+            const push = ((88 - mdist) / 88) * 2.5 * sign;
             p.vx += (mdx / mdist) * push;
             p.vy += (mdy / mdist) * push;
           }
@@ -201,8 +213,10 @@ function CreativeBench() {
     const drawPoly = () => {
       const st = stateRef.current;
       if (!prefersReduced && !st.paused && !st.dragging) {
-        st.rotY += 0.008;
-        st.rotX += 0.0025;
+        st.rotY += 0.008 + st.velY;
+        st.rotX += 0.0025 + st.velX;
+        st.velX *= 0.94;
+        st.velY *= 0.94;
       }
 
       const cosY = Math.cos(st.rotY);
@@ -272,7 +286,8 @@ function CreativeBench() {
               : 0;
 
           const wave = Math.sin(t + c * 0.45 + r * 0.55) * 4 + ripple;
-          const y = by + wave - influence * 14;
+          const lift = st.polarity === "attract" ? influence * 14 : -influence * 14;
+          const y = by + wave + lift;
           const radius = 1.8 + influence * 3.2;
 
           ctx.fillStyle = influence > 0.25 || st.pulseEnergy > 0.35 ? "#e5c267" : "rgba(218, 213, 236, 0.58)";
@@ -291,10 +306,19 @@ function CreativeBench() {
       else if (st.mode === "poly") drawPoly();
       else drawGrid(time);
 
-      if (st.pulseEnergy > 0.02) {
+      if (st.pulseEnergy > 0.04) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(229, 194, 103, ${Math.min(0.65, st.pulseEnergy * 0.28).toFixed(3)})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(st.pulseX, st.pulseY, st.pulseRadius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        st.pulseRadius += 8.5;
         st.pulseEnergy *= 0.92;
       } else {
         st.pulseEnergy = 0;
+        st.pulseRadius = 0;
       }
 
       if (isVisible && (!prefersReduced || st.pulseEnergy > 0.02)) {
@@ -346,8 +370,17 @@ function CreativeBench() {
     const rect = canvas.getBoundingClientRect();
     stateRef.current.pulseX = typeof x === "number" ? x : rect.width / 2;
     stateRef.current.pulseY = typeof y === "number" ? y : rect.height / 2;
+    stateRef.current.pulseRadius = 6;
     stateRef.current.pulseEnergy = 2.4;
     if (redrawRef.current) redrawRef.current();
+  };
+
+  const resetPoly = () => {
+    stateRef.current.rotX = 0.35;
+    stateRef.current.rotY = 0.55;
+    stateRef.current.velX = 0;
+    stateRef.current.velY = 0.045;
+    triggerPulse();
   };
 
   const handleModeKeyDown = (event, index) => {
@@ -440,12 +473,36 @@ function CreativeBench() {
                     onChange={(event) => setWord(event.target.value)}
                     placeholder="Type AKASH…"
                   />
+                  <div className="fd-bench-presets" role="group" aria-label="Preset Glyph Words">
+                    {WORD_PRESETS.map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        className={`fd-bench-preset-btn ${word.toUpperCase() === preset ? "is-active" : ""}`}
+                        onClick={() => {
+                          setWord(preset);
+                          triggerPulse();
+                        }}
+                      >
+                        {preset}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
               {mode === "poly" && (
-                <span className="fd-bench-hint">
-                  Drag canvas or press arrow keys to orbit projected 3D vertices
-                </span>
+                <div className="fd-bench-input-group">
+                  <span className="fd-bench-hint">
+                    Flick canvas or use arrows to spin projected 3D vertices
+                  </span>
+                  <button
+                    type="button"
+                    className="fd-bench-preset-btn"
+                    onClick={resetPoly}
+                  >
+                    Re-center Axis
+                  </button>
+                </div>
               )}
               {mode === "grid" && (
                 <span className="fd-bench-hint">
@@ -458,6 +515,18 @@ function CreativeBench() {
               <span className="fd-bench-telemetry" aria-live="polite">
                 {elementCount} Nodes Active
               </span>
+              {mode !== "poly" && (
+                <button
+                  type="button"
+                  aria-pressed={polarity === "attract"}
+                  className="fd-btn fd-btn-secondary fd-btn-sm"
+                  onClick={() =>
+                    setPolarity((prev) => (prev === "repel" ? "attract" : "repel"))
+                  }
+                >
+                  Field: {polarity === "repel" ? "Repel" : "Attract"}
+                </button>
+              )}
               <button
                 type="button"
                 className="fd-btn fd-btn-secondary fd-btn-sm"
@@ -500,8 +569,12 @@ function CreativeBench() {
                 stateRef.current.pointerX = x;
                 stateRef.current.pointerY = y;
                 if (stateRef.current.dragging && stateRef.current.mode === "poly") {
-                  stateRef.current.rotY += (x - stateRef.current.dragStartX) * 0.01;
-                  stateRef.current.rotX += (y - stateRef.current.dragStartY) * 0.01;
+                  const dy = (x - stateRef.current.dragStartX) * 0.011;
+                  const dx = (y - stateRef.current.dragStartY) * 0.011;
+                  stateRef.current.rotY += dy;
+                  stateRef.current.rotX += dx;
+                  stateRef.current.velY = dy * 0.7;
+                  stateRef.current.velX = dx * 0.7;
                   stateRef.current.dragStartX = x;
                   stateRef.current.dragStartY = y;
                 }

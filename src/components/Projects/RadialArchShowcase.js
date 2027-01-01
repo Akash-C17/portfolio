@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from "react";
 
 function RadialArchShowcase({ projects, onInspect }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [dragDeltaX, setDragDeltaX] = useState(0);
   const dragXRef = useRef(null);
 
   const count = projects.length;
@@ -23,7 +24,7 @@ function RadialArchShowcase({ projects, onInspect }) {
       if (diff > count / 2) diff -= count;
       if (diff < -count / 2) diff += count;
 
-      const angleDeg = diff * 25;
+      const angleDeg = diff * 25 + dragDeltaX * 0.16;
       const rad = (angleDeg * Math.PI) / 180;
       const x = Math.sin(rad) * radiusX;
       const y = (1 - Math.cos(rad)) * radiusY;
@@ -41,7 +42,7 @@ function RadialArchShowcase({ projects, onInspect }) {
         scale,
       };
     });
-  }, [projects, activeIndex, count]);
+  }, [projects, activeIndex, count, dragDeltaX]);
 
   if (!current) return null;
 
@@ -63,13 +64,23 @@ function RadialArchShowcase({ projects, onInspect }) {
       onPointerDown={(event) => {
         dragXRef.current = event.clientX;
       }}
+      onPointerMove={(event) => {
+        if (dragXRef.current === null) return;
+        const dx = event.clientX - dragXRef.current;
+        setDragDeltaX(Math.max(-60, Math.min(60, dx)));
+      }}
       onPointerUp={(event) => {
         if (dragXRef.current === null) return;
         const dx = event.clientX - dragXRef.current;
         dragXRef.current = null;
+        setDragDeltaX(0);
         if (Math.abs(dx) > 30) {
           rotateBy(dx < 0 ? 1 : -1);
         }
+      }}
+      onPointerCancel={() => {
+        dragXRef.current = null;
+        setDragDeltaX(0);
       }}
     >
       <div className="fd-arch-cards">

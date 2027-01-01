@@ -77,10 +77,27 @@ function Home() {
     }
 
     let rafId = null;
+    let pointerRafId = null;
+    let targetMx = 0;
+    let targetMy = 0;
+    let currentMx = 0;
+    let currentMy = 0;
+
     const syncScroll = () => {
       rafId = null;
       const ratio = Math.min(1, Math.max(0, window.scrollY / 520));
       stageEl.style.setProperty("--hero-p", ratio.toFixed(4));
+    };
+
+    const tickPointer = () => {
+      pointerRafId = null;
+      currentMx += (targetMx - currentMx) * 0.14;
+      currentMy += (targetMy - currentMy) * 0.14;
+      stageEl.style.setProperty("--mx", currentMx.toFixed(4));
+      stageEl.style.setProperty("--my", currentMy.toFixed(4));
+      if (Math.abs(targetMx - currentMx) > 0.002 || Math.abs(targetMy - currentMy) > 0.002) {
+        pointerRafId = window.requestAnimationFrame(tickPointer);
+      }
     };
 
     const onScroll = () => {
@@ -89,13 +106,49 @@ function Home() {
       }
     };
 
+    const finePointer =
+      window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+
+    const onPointerMove = (event) => {
+      if (!finePointer) return;
+      const rect = stageEl.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      targetMx = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1));
+      targetMy = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1));
+      if (pointerRafId === null) {
+        pointerRafId = window.requestAnimationFrame(tickPointer);
+      }
+    };
+
+    const onPointerLeave = () => {
+      targetMx = 0;
+      targetMy = 0;
+      if (pointerRafId === null) {
+        pointerRafId = window.requestAnimationFrame(tickPointer);
+      }
+    };
+
     syncScroll();
+    stageEl.style.setProperty("--mx", "0");
+    stageEl.style.setProperty("--my", "0");
     window.addEventListener("scroll", onScroll, { passive: true });
+    stageEl.addEventListener("pointermove", onPointerMove, { passive: true });
+    stageEl.addEventListener("pointerleave", onPointerLeave, { passive: true });
     return () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
+      if (pointerRafId !== null) window.cancelAnimationFrame(pointerRafId);
       window.removeEventListener("scroll", onScroll);
+      stageEl.removeEventListener("pointermove", onPointerMove);
+      stageEl.removeEventListener("pointerleave", onPointerLeave);
     };
   }, []);
+
+  const jumpToSection = (sectionId) => {
+    const target = document.getElementById(sectionId);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   return (
     <main id="main-content">
@@ -152,26 +205,36 @@ function Home() {
               />
             </svg>
 
-            <aside className="fd-sat-note fd-sat-top-left" aria-label="Architecture Focus">
-              <div className="fd-sat-icon" aria-hidden="true">
+            <button
+              type="button"
+              className="fd-sat-note fd-sat-top-left"
+              onClick={() => jumpToSection("creative-bench-heading")}
+              aria-label="Jump to Interactive Kinetic Canvas"
+            >
+              <span className="fd-sat-icon" aria-hidden="true">
                 ✦
-              </div>
-              <div className="fd-sat-title">Turn ideas into software.</div>
-              <p className="fd-sat-copy">
+              </span>
+              <span className="fd-sat-title">Turn ideas into software.</span>
+              <span className="fd-sat-copy">
                 Next.js, Three.js WebGL scenes, and PyTorch pipelines.
-              </p>
-            </aside>
+              </span>
+            </button>
 
-            <aside className="fd-sat-note fd-sat-top-right" aria-label="Collaboration Highlight">
-              <div className="fd-sat-avatars" aria-hidden="true">
+            <button
+              type="button"
+              className="fd-sat-note fd-sat-top-right"
+              onClick={() => jumpToSection("oss-heading")}
+              aria-label="Jump to Open-Source Fixes and AI Research"
+            >
+              <span className="fd-sat-avatars" aria-hidden="true">
                 <img src={akashHeroImg} width={790} height={1024} alt="" />
                 <span>43+</span>
-              </div>
-              <div className="fd-sat-title">Build open source, daily.</div>
-              <p className="fd-sat-copy">
+              </span>
+              <span className="fd-sat-title">Build open source, daily.</span>
+              <span className="fd-sat-copy">
                 Upstream fixes &amp; tooling across GitHub repositories.
-              </p>
-            </aside>
+              </span>
+            </button>
 
             <div className="fd-sat-meta fd-sat-meta-left">
               <div className="fd-sat-line" aria-hidden="true" />
@@ -224,7 +287,12 @@ function Home() {
       </section>
 
       <Home2 onInspect={openProject} />
-      <ProjectDrawer project={inspectedProject} onClose={closeProject} />
+      <ProjectDrawer
+        project={inspectedProject}
+        projects={PROJECTS}
+        onSelectProject={openProject}
+        onClose={closeProject}
+      />
     </main>
   );
 }

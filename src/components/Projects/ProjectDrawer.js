@@ -1,7 +1,19 @@
 import React, { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 
-function ProjectDrawer({ project, onClose }) {
+function ProjectDrawer({ project, projects = [], onSelectProject, onClose }) {
   const closeButtonRef = useRef(null);
+
+  const currentIdx = project
+    ? projects.findIndex((item) => item.id === project.id)
+    : -1;
+  const canStep = Boolean(project && projects.length > 1 && onSelectProject && currentIdx >= 0);
+
+  const stepProject = (delta) => {
+    if (!canStep) return;
+    const nextIdx = (currentIdx + delta + projects.length) % projects.length;
+    onSelectProject(projects[nextIdx].id);
+  };
 
   useEffect(() => {
     if (!project) return undefined;
@@ -14,6 +26,14 @@ function ProjectDrawer({ project, onClose }) {
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         onClose();
+      } else if (canStep && event.key === "ArrowRight") {
+        event.preventDefault();
+        const nextIdx = (currentIdx + 1) % projects.length;
+        onSelectProject(projects[nextIdx].id);
+      } else if (canStep && event.key === "ArrowLeft") {
+        event.preventDefault();
+        const prevIdx = (currentIdx - 1 + projects.length) % projects.length;
+        onSelectProject(projects[prevIdx].id);
       }
     };
 
@@ -28,7 +48,7 @@ function ProjectDrawer({ project, onClose }) {
         previouslyFocused.focus();
       }
     };
-  }, [project, onClose]);
+  }, [project, projects, currentIdx, canStep, onSelectProject, onClose]);
 
   if (!project) return null;
 
@@ -60,15 +80,40 @@ function ProjectDrawer({ project, onClose }) {
               {project.subtitle}
             </p>
           </div>
-          <button
-            ref={closeButtonRef}
-            type="button"
-            className="fd-btn fd-btn-secondary fd-btn-sm"
-            onClick={onClose}
-            aria-label="Close case study panel"
-          >
-            Close
-          </button>
+          <div className="fd-drawer-head-actions">
+            {canStep && (
+              <div className="fd-drawer-nav" role="group" aria-label="Browse case studies">
+                <button
+                  type="button"
+                  className="fd-pill"
+                  onClick={() => stepProject(-1)}
+                  aria-label="Previous project case study"
+                >
+                  Prev
+                </button>
+                <span className="fd-count-badge" aria-live="polite">
+                  {currentIdx + 1} / {projects.length}
+                </span>
+                <button
+                  type="button"
+                  className="fd-pill"
+                  onClick={() => stepProject(1)}
+                  aria-label="Next project case study"
+                >
+                  Next
+                </button>
+              </div>
+            )}
+            <button
+              ref={closeButtonRef}
+              type="button"
+              className="fd-btn fd-btn-secondary fd-btn-sm"
+              onClick={onClose}
+              aria-label="Close case study panel"
+            >
+              Close
+            </button>
+          </div>
         </div>
 
         <div className="fd-drawer-body">
@@ -108,9 +153,16 @@ function ProjectDrawer({ project, onClose }) {
             <h3 className="fd-h3">Technology Stack</h3>
             <div className="fd-stack-list" style={{ marginBottom: 0 }}>
               {project.stack.map((tech) => (
-                <span key={tech} className="fd-tag" translate="no">
+                <Link
+                  key={tech}
+                  to={`/project?q=${encodeURIComponent(tech)}`}
+                  onClick={onClose}
+                  className="fd-tag fd-tag-link-light"
+                  translate="no"
+                  title={`Filter archive by ${tech}`}
+                >
                   {tech}
-                </span>
+                </Link>
               ))}
             </div>
           </div>

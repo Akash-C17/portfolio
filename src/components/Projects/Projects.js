@@ -136,6 +136,22 @@ function Projects() {
               <span className="fd-count-badge" aria-live="polite">
                 Showing {filtered.length} of {PROJECTS.length} Builds
               </span>
+              {filtered.length > 0 && (
+                <button
+                  type="button"
+                  className="fd-pill"
+                  onClick={() => {
+                    const pool =
+                      filtered.length > 1 && inspectedProject
+                        ? filtered.filter((p) => p.id !== inspectedProject.id)
+                        : filtered;
+                    const pick = pool[Math.floor(Math.random() * pool.length)] || filtered[0];
+                    openProject(pick.id);
+                  }}
+                >
+                  Surprise Build
+                </button>
+              )}
               <label htmlFor="archive-project-search" className="fd-sr-only">
                 Search projects by title, stack, or architecture
               </label>
@@ -224,7 +240,12 @@ function Projects() {
         </div>
       </section>
 
-      <ProjectDrawer project={inspectedProject} onClose={closeProject} />
+      <ProjectDrawer
+        project={inspectedProject}
+        projects={filtered.length > 0 ? filtered : PROJECTS}
+        onSelectProject={openProject}
+        onClose={closeProject}
+      />
     </main>
   );
 }

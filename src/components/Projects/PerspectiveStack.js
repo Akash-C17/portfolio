@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from "react";
 
 function PerspectiveStack({ projects, onInspect, onSwitchGrid }) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [dragDeltaY, setDragDeltaY] = useState(0);
   const dragYRef = useRef(null);
 
   const count = projects.length;
@@ -23,7 +24,7 @@ function PerspectiveStack({ projects, onInspect, onSwitchGrid }) {
       const abs = Math.abs(diff);
       const visible = abs <= 3;
       const translateZ = -abs * 110;
-      const rotateX = diff * -18;
+      const rotateX = diff * -18 - dragDeltaY * 0.14;
       const scale = Math.max(0.68, 1 - abs * 0.11);
 
       return {
@@ -37,7 +38,7 @@ function PerspectiveStack({ projects, onInspect, onSwitchGrid }) {
         scale,
       };
     });
-  }, [projects, activeIdx, count]);
+  }, [projects, activeIdx, count, dragDeltaY]);
 
   if (!current) return null;
 
@@ -59,13 +60,23 @@ function PerspectiveStack({ projects, onInspect, onSwitchGrid }) {
       onPointerDown={(event) => {
         dragYRef.current = event.clientY;
       }}
+      onPointerMove={(event) => {
+        if (dragYRef.current === null) return;
+        const dy = event.clientY - dragYRef.current;
+        setDragDeltaY(Math.max(-40, Math.min(40, dy)));
+      }}
       onPointerUp={(event) => {
         if (dragYRef.current === null) return;
         const dy = event.clientY - dragYRef.current;
         dragYRef.current = null;
+        setDragDeltaY(0);
         if (Math.abs(dy) > 26) {
           moveBy(dy < 0 ? 1 : -1);
         }
+      }}
+      onPointerCancel={() => {
+        dragYRef.current = null;
+        setDragDeltaY(0);
       }}
     >
       <div className="fd-pstack-rail fd-pstack-left">
