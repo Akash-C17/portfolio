@@ -1,39 +1,37 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { CORE_STACK } from "../../data/portfolioData";
 
 function AboutCard() {
   return (
-    <div>
-      <div className="fd-info-block">
-        <h2 className="fd-h3">Background</h2>
+    <>
+      <div className="fd-bento-card fd-bento-span-5">
+        <h2 className="fd-h3">Engineering Background</h2>
         <p className="fd-copy">
-          <span translate="no">Akash</span> is an Artificial Intelligence and Data Science undergraduate at Takshashila University in Tamil Nadu focused on fast React applications, interactive Three.js environments, and explainable ML interfaces.
+          <span translate="no">Akash</span> builds fast React and Next.js interfaces paired with Three.js / WebGL scenes and PyTorch computer-vision pipelines. Every project is structured around responsive performance, clear architecture, and real interactive usability.
         </p>
       </div>
 
-      <div className="fd-info-block">
-        <h2 className="fd-h3">Education and Leadership</h2>
-        <ul className="fd-info-list">
-          <li>
-            <strong>Takshashila University</strong> — B.Tech AI and Data Science (2023–2027), CGPA 7.85 / 10
-          </li>
-          <li>President, AI and Data Science Department Association</li>
-          <li>Organizer, Auristra 2026 Technical Symposium</li>
-          <li>Lead Coordinator, Smart India Hackathon internal rounds</li>
-        </ul>
-      </div>
-
-      <div className="fd-info-block">
-        <h2 className="fd-h3">Core Stack and Tools</h2>
-        <div className="fd-stack-list" style={{ marginBottom: 0 }}>
+      <div className="fd-bento-card fd-bento-span-7">
+        <div className="fd-bento-top">
+          <h2 className="fd-h3">Core Stack and Tools</h2>
+          <span className="fd-count-badge">Click to Filter Builds</span>
+        </div>
+        <div className="fd-stack-Matrix-items" style={{ marginTop: 12 }}>
           {CORE_STACK.map((tool) => (
-            <span key={tool} className="fd-tag" translate="no">
+            <Link
+              key={tool}
+              to={`/project?q=${encodeURIComponent(tool)}`}
+              className="fd-matrix-btn"
+              style={{ textDecoration: "none" }}
+              translate="no"
+            >
               {tool}
-            </span>
+            </Link>
           ))}
         </div>
       </div>
-    </div>
+    </>
   );
 }
 

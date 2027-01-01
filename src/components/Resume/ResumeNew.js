@@ -5,9 +5,16 @@ import "react-pdf/dist/esm/Page/AnnotationLayer.css";
 
 pdfjs.GlobalWorkerOptions.workerSrc = `${process.env.PUBLIC_URL}/pdf.worker.min.js`;
 
+const ZOOM_PRESETS = [
+  { id: "fit", label: "Fit Width", factor: 1 },
+  { id: "compact", label: "85%", factor: 0.85 },
+  { id: "focus", label: "105%", factor: 1.05 },
+];
+
 function ResumeNew() {
   const frameRef = useRef(null);
-  const [pageWidth, setPageWidth] = useState(760);
+  const [baseWidth, setBaseWidth] = useState(760);
+  const [zoomMode, setZoomMode] = useState("fit");
 
   useEffect(() => {
     const node = frameRef.current;
@@ -15,7 +22,7 @@ function ResumeNew() {
 
     const updateWidth = () => {
       const available = Math.max(node.clientWidth - 48, 280);
-      setPageWidth(Math.min(available, 820));
+      setBaseWidth(Math.min(available, 820));
     };
 
     updateWidth();
@@ -23,6 +30,9 @@ function ResumeNew() {
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
+
+  const activePreset = ZOOM_PRESETS.find((z) => z.id === zoomMode) || ZOOM_PRESETS[0];
+  const renderWidth = Math.round(Math.min(baseWidth * activePreset.factor, 900));
 
   return (
     <main id="main-content">
@@ -32,10 +42,18 @@ function ResumeNew() {
             <div>
               <h1 className="fd-h1">Resume</h1>
               <p className="fd-lead" style={{ marginBottom: 0 }}>
-                Full-stack software engineering, WebGL interfaces, and AI and Data Science coursework.
+                Full-stack software engineering, WebGL interfaces, and AI &amp; Data Science coursework · CGPA 7.85 / 10.
               </p>
             </div>
             <div className="fd-actions">
+              <a
+                href={pdf}
+                target="_blank"
+                rel="noreferrer"
+                className="fd-btn fd-btn-secondary"
+              >
+                Open in Tab
+              </a>
               <a
                 href={pdf}
                 target="_blank"
@@ -52,6 +70,23 @@ function ResumeNew() {
 
       <section className="fd-band-white">
         <div className="fd-container">
+          <div className="fd-resume-toolbar">
+            <span className="fd-count-badge">Akash_Resume.pdf · 1 Page</span>
+            <div className="fd-pill-row" role="group" aria-label="Resume Zoom Scale">
+              {ZOOM_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  aria-pressed={zoomMode === preset.id}
+                  className={`fd-pill ${zoomMode === preset.id ? "is-active" : ""}`}
+                  onClick={() => setZoomMode(preset.id)}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="fd-resume-frame" ref={frameRef}>
             <Document
               file={pdf}
@@ -66,7 +101,7 @@ function ResumeNew() {
                 </div>
               }
             >
-              <Page pageNumber={1} width={pageWidth} renderTextLayer={false} />
+              <Page pageNumber={1} width={renderWidth} renderTextLayer={false} />
             </Document>
           </div>
         </div>

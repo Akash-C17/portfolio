@@ -21,7 +21,6 @@ const DISCIPLINES = [
       { label: "Interaction Pattern", value: "Spring kinematics & orbital camera" },
       { label: "Output Formats", value: "60fps WebGL, PNG, Vector SVG" },
     ],
-    pairIds: ["3d-foodmenu", "text-glyph"],
   },
   {
     id: "Full-Stack",
@@ -33,7 +32,6 @@ const DISCIPLINES = [
       { label: "Data & Commerce", value: "Carts, tax calc, localization" },
       { label: "Deployment Target", value: "Static & CI-driven GitHub Pages" },
     ],
-    pairIds: ["projecthub", "namma-dakshin"],
   },
   {
     id: "AI & ML",
@@ -45,7 +43,6 @@ const DISCIPLINES = [
       { label: "Explainability", value: "Grad-CAM maps & SHAP attributions" },
       { label: "Decision Tooling", value: "ROI scoring & Zustand workflows" },
     ],
-    pairIds: ["echolv-xai", "priora-ai"],
   },
 ];
 
@@ -80,9 +77,18 @@ const XAI_PIPELINE = [
   },
 ];
 
+const PR_TRACKS = ["All", "CLI & APIs", "UI & Diagnostics"];
+
+const isCliTrack = (repo) =>
+  repo.includes("SELLABLE") ||
+  repo.includes("mcp-hitl-guard") ||
+  repo.includes("browser-sense") ||
+  repo.includes("egypt-id-js");
+
 function Home2({ onInspect }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [activePipelineIdx, setActivePipelineIdx] = useState(0);
+  const [prFilter, setPrFilter] = useState("All");
   const [hoveredTech, setHoveredTech] = useState(null);
   const navigate = useNavigate();
 
@@ -91,7 +97,7 @@ function Home2({ onInspect }) {
     ? rawDiscipline
     : DISCIPLINES[0].id;
 
-  useScrollReveal(selectedDiscipline);
+  useScrollReveal(`${selectedDiscipline}|${prFilter}`);
 
   const updateParam = (key, value, fallback) => {
     const next = new URLSearchParams(searchParams);
@@ -139,6 +145,14 @@ function Home2({ onInspect }) {
     []
   );
 
+  const filteredPRs = useMemo(() => {
+    if (prFilter === "All") return OPEN_SOURCE_HIGHLIGHTS;
+    if (prFilter === "CLI & APIs") {
+      return OPEN_SOURCE_HIGHLIGHTS.filter((item) => isCliTrack(item.repo));
+    }
+    return OPEN_SOURCE_HIGHLIGHTS.filter((item) => !isCliTrack(item.repo));
+  }, [prFilter]);
+
   const stackMatches = useMemo(() => {
     const counts = {};
     const titles = {};
@@ -159,7 +173,6 @@ function Home2({ onInspect }) {
 
   const stackCounts = stackMatches.counts;
   const activeStage = XAI_PIPELINE[activePipelineIdx] || XAI_PIPELINE[0];
-
   const activeDisciplineIndex = DISCIPLINES.findIndex(
     (d) => d.id === selectedDiscipline
   );
@@ -224,7 +237,7 @@ function Home2({ onInspect }) {
 
             <div className="fd-archive-bridge">
               <p className="fd-copy">
-                Rotate or click any wedge above to inspect builds led by {selectedDiscipline}, or explore the full interactive arch and filterable catalog.
+                Rotate or click any wedge above to inspect builds led by {selectedDiscipline}, or explore all 4 showcase views in Projects Lab.
               </p>
               <Link
                 to={`/project?category=${encodeURIComponent(selectedDiscipline)}`}
@@ -252,9 +265,7 @@ function Home2({ onInspect }) {
 
               {echoProject && (
                 <div className="fd-featured-box">
-                  <div className="fd-meta-line">
-                    Featured Research Pipeline
-                  </div>
+                  <div className="fd-meta-line">Featured Research Pipeline</div>
                   <h3 className="fd-h3" translate="no">
                     {echoProject.title}
                   </h3>
@@ -314,11 +325,27 @@ function Home2({ onInspect }) {
             </div>
 
             <div>
-              <h3 className="fd-h3" style={{ marginBottom: 16 }}>
-                Recent Pull Requests and Upstream Contributions
-              </h3>
+              <div className="fd-pr-header">
+                <h3 className="fd-h3" style={{ marginBottom: 0 }}>
+                  Upstream Contributions
+                </h3>
+                <div className="fd-pr-filters" role="group" aria-label="Filter pull requests">
+                  {PR_TRACKS.map((track) => (
+                    <button
+                      key={track}
+                      type="button"
+                      aria-pressed={prFilter === track}
+                      className={`fd-pr-filter-btn ${prFilter === track ? "is-active" : ""}`}
+                      onClick={() => setPrFilter(track)}
+                    >
+                      {track}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div className="fd-pr-ledger">
-                {OPEN_SOURCE_HIGHLIGHTS.map((item) => (
+                {filteredPRs.map((item) => (
                   <a
                     key={item.repo}
                     href={`https://github.com/${item.repo}`}
@@ -344,114 +371,126 @@ function Home2({ onInspect }) {
 
       <section className="fd-band-ice" aria-labelledby="background-heading" data-reveal="">
         <div className="fd-container">
-          <div className="fd-profile-grid">
+          <div className="fd-section-head">
             <div>
               <h2 id="background-heading" className="fd-h2">
-                Education, Leadership, and Capability Index
+                Capability Bento &amp; Academic Record
               </h2>
-              <p className="fd-lead">
-                Currently pursuing a Bachelor of Technology in Artificial Intelligence and Data Science while organizing campus engineering events and technical workshops.
+              <p className="fd-copy">
+                B.Tech in Artificial Intelligence and Data Science paired with hands-on symposium leadership and production tooling.
+              </p>
+            </div>
+            <Link to="/about" className="fd-pill">
+              Full About &amp; GitHub Log
+            </Link>
+          </div>
+
+          <div className="fd-bento-grid">
+            <div className="fd-bento-card fd-bento-span-5 fd-bento-royal">
+              <div className="fd-bento-kicker">Academic Profile · 2023–2027</div>
+              <h3 className="fd-h3">Takshashila University</h3>
+              <p className="fd-bento-sub">
+                B.Tech Artificial Intelligence and Data Science · Tamil Nadu, India
+              </p>
+              <div className="fd-bento-stat-row">
+                <div>
+                  <strong>7.85 / 10</strong>
+                  <span>Cumulative GPA</span>
+                </div>
+                <div>
+                  <strong>43+</strong>
+                  <span>Public PRs</span>
+                </div>
+              </div>
+              <p className="fd-bento-foot">
+                Focus: Full-stack React architecture, WebGL / Three.js environments, and explainable cardiac ML models.
+              </p>
+            </div>
+
+            <div className="fd-bento-card fd-bento-span-7">
+              <div className="fd-bento-top">
+                <h3 className="fd-h3">Interactive Stack Matrix</h3>
+                <span className="fd-count-badge">1-Click Archive Filter</span>
+              </div>
+              <p className="fd-copy fd-matrix-preview" aria-live="polite">
+                {hoveredTech ? (
+                  <>
+                    <strong translate="no">{hoveredTech.label}</strong>
+                    {" — "}
+                    {(stackMatches.titles[hoveredTech.query] || []).slice(0, 3).join(", ") ||
+                      hoveredTech.note}
+                  </>
+                ) : (
+                  "Hover or select any technology to preview matching builds and open the filtered archive."
+                )}
               </p>
 
-              <div className="fd-info-block" style={{ backgroundColor: "var(--fd-white)" }}>
-                <h3 className="fd-h3">Academic Profile</h3>
-                <ul className="fd-info-list">
-                  <li>
-                    <strong>Takshashila University</strong> — B.Tech in Artificial Intelligence and Data Science (2023–2027)
-                  </li>
-                  <li>
-                    <strong>Cumulative GPA</strong> — 7.85 / 10
-                  </li>
-                  <li>
-                    <strong>Focus Areas</strong> — Full-stack web engineering, interactive WebGL, and explainable ML pipelines
-                  </li>
-                </ul>
-              </div>
-
-              <div className="fd-info-block" style={{ backgroundColor: "var(--fd-white)" }}>
-                <h3 className="fd-h3">Campus Leadership &amp; Hackathons</h3>
-                <ul className="fd-info-list">
-                  <li>President, AI and Data Science Department Association</li>
-                  <li>Organizer, Auristra 2026 Symposium &amp; Lead Coordinator, Smart India Hackathon (SIH)</li>
-                  <li>Competitor: SIH 2025, DATAthon SRM, XEclave (Xebia), SMVEC 24-Hour, Pravesha 2025</li>
-                </ul>
+              <div className="fd-stack-matrix">
+                {STACK_GROUPS.map((grp) => (
+                  <div key={grp.group} className="fd-stack-group">
+                    <div className="fd-stack-group-title">{grp.group}</div>
+                    <div className="fd-stack-Matrix-items">
+                      {grp.items.map((item) => {
+                        const count = stackCounts[item.query] || 0;
+                        const isHovered = hoveredTech?.label === item.label;
+                        return (
+                          <button
+                            key={item.label}
+                            type="button"
+                            className={`fd-matrix-btn ${isHovered ? "is-active" : ""}`}
+                            onMouseEnter={() => setHoveredTech(item)}
+                            onMouseLeave={() => setHoveredTech(null)}
+                            onFocus={() => setHoveredTech(item)}
+                            onBlur={() => setHoveredTech(null)}
+                            onClick={() =>
+                              navigate(`/project?q=${encodeURIComponent(item.query)}`)
+                            }
+                          >
+                            <span translate="no">{item.label}</span>
+                            {count > 0 && (
+                              <span className="fd-matrix-count">{count}</span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
 
-            <div>
-              <div className="fd-info-block" style={{ backgroundColor: "var(--fd-white)" }}>
-                <h3 className="fd-h3">Interactive Stack Matrix</h3>
-                <p className="fd-copy fd-matrix-preview" aria-live="polite">
-                  {hoveredTech ? (
-                    <>
-                      <strong translate="no">{hoveredTech.label}</strong>
-                      {" — "}
-                      {(stackMatches.titles[hoveredTech.query] || []).slice(0, 3).join(", ") ||
-                        hoveredTech.note}
-                    </>
-                  ) : (
-                    "Hover or select any technology to preview matching builds and open the filtered archive."
-                  )}
+            <div className="fd-bento-card fd-bento-span-6">
+              <h3 className="fd-h3">Campus Leadership &amp; Hackathons</h3>
+              <ul className="fd-info-list">
+                <li>President, AI and Data Science Department Association</li>
+                <li>Organizer, Auristra 2026 Symposium &amp; Lead Coordinator, Smart India Hackathon (SIH)</li>
+                <li>Competitor: SIH 2025, DATAthon SRM, XEclave (Xebia), SMVEC 24-Hour, Pravesha 2025</li>
+              </ul>
+            </div>
+
+            <div className="fd-contact-panel fd-bento-span-6" style={{ marginTop: 0 }}>
+              <div>
+                <h3 className="fd-h3">Start a Conversation</h3>
+                <p className="fd-copy">
+                  Available for software engineering internships, collaborative builds, and research projects.
                 </p>
-
-                <div className="fd-stack-matrix">
-                  {STACK_GROUPS.map((grp) => (
-                    <div key={grp.group} className="fd-stack-group">
-                      <div className="fd-stack-group-title">{grp.group}</div>
-                      <div className="fd-stack-Matrix-items">
-                        {grp.items.map((item) => {
-                          const count = stackCounts[item.query] || 0;
-                          const isHovered = hoveredTech?.label === item.label;
-                          return (
-                            <button
-                              key={item.label}
-                              type="button"
-                              className={`fd-matrix-btn ${isHovered ? "is-active" : ""}`}
-                              onMouseEnter={() => setHoveredTech(item)}
-                              onMouseLeave={() => setHoveredTech(null)}
-                              onFocus={() => setHoveredTech(item)}
-                              onBlur={() => setHoveredTech(null)}
-                              onClick={() =>
-                                navigate(`/project?q=${encodeURIComponent(item.query)}`)
-                              }
-                            >
-                              <span translate="no">{item.label}</span>
-                              {count > 0 && (
-                                <span className="fd-matrix-count">{count}</span>
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </div>
               </div>
-
-              <div className="fd-contact-panel">
-                <div>
-                  <h3 className="fd-h3">Start a Conversation</h3>
-                  <p className="fd-copy">
-                    Available for software engineering internships, collaborative builds, and research projects.
-                  </p>
-                </div>
-                <div className="fd-actions">
-                  <a
-                    href="mailto:cakashpvt@gmail.com"
-                    className="fd-btn fd-btn-primary fd-btn-sm"
-                  >
-                    Send Email
-                  </a>
-                  <CopyEmailButton />
-                  <a
-                    href="https://github.com/Akash-C17"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="fd-btn fd-btn-secondary fd-btn-sm"
-                  >
-                    GitHub Profile
-                  </a>
-                </div>
+              <div className="fd-actions">
+                <a
+                  href="mailto:cakashpvt@gmail.com"
+                  className="fd-btn fd-btn-primary fd-btn-sm"
+                >
+                  Send Email
+                </a>
+                <CopyEmailButton />
+                <a
+                  href="https://github.com/Akash-C17"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="fd-btn fd-btn-secondary fd-btn-sm"
+                >
+                  GitHub Profile
+                </a>
               </div>
             </div>
           </div>

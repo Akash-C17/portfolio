@@ -233,6 +233,7 @@ function Projects() {
                   key={project.id}
                   project={project}
                   onInspect={() => openProject(project.id)}
+                  onFilterStack={(tech) => updateParam("q", tech, "")}
                 />
               ))}
             </div>

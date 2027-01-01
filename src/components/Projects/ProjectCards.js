@@ -1,6 +1,6 @@
 import React from "react";
 
-function ProjectCards({ project, onInspect }) {
+function ProjectCards({ project, onInspect, onFilterStack }) {
   return (
     <article className="fd-project-card" data-reveal="">
       <div className="fd-project-media">
@@ -23,11 +23,24 @@ function ProjectCards({ project, onInspect }) {
         <p className="fd-project-subtitle">{project.subtitle}</p>
         <p className="fd-copy">{project.description}</p>
         <div className="fd-stack-list">
-          {project.stack.map((tech) => (
-            <span key={tech} className="fd-tag" translate="no">
-              {tech}
-            </span>
-          ))}
+          {project.stack.map((tech) =>
+            onFilterStack ? (
+              <button
+                key={tech}
+                type="button"
+                className="fd-tag fd-tag-filter"
+                translate="no"
+                onClick={() => onFilterStack(tech)}
+                title={`Filter builds using ${tech}`}
+              >
+                {tech}
+              </button>
+            ) : (
+              <span key={tech} className="fd-tag" translate="no">
+                {tech}
+              </span>
+            )
+          )}
         </div>
         <div className="fd-actions">
           {project.demoLink && (

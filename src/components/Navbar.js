@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
-function NavBar() {
+function NavBar({ onOpenCommand }) {
   const location = useLocation();
   const current = location.pathname;
   const [progress, setProgress] = useState(0);
@@ -62,9 +62,22 @@ function NavBar() {
           </a>
         </nav>
 
-        <a href="mailto:cakashpvt@gmail.com" className="fd-nav-cta">
-          Get in Touch
-        </a>
+        <div className="fd-header-actions">
+          {onOpenCommand && (
+            <button
+              type="button"
+              className="fd-cmd-trigger"
+              onClick={onOpenCommand}
+              aria-label="Open quick search palette (Ctrl+K)"
+            >
+              <span>Search</span>
+              <kbd>Ctrl K</kbd>
+            </button>
+          )}
+          <a href="mailto:cakashpvt@gmail.com" className="fd-nav-cta">
+            Get in Touch
+          </a>
+        </div>
       </div>
       <div className="fd-scroll-track" aria-hidden="true">
         <div

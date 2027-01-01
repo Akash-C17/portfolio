@@ -1,48 +1,23 @@
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Home2 from "./Home2";
 import ProjectDrawer from "../Projects/ProjectDrawer";
 import akashHeroImg from "../../Assets/akash-hero.jpg";
 import { PROJECTS } from "../../data/portfolioData";
 
-const ORBIT_CARDS = [
-  {
-    id: "projecthub",
-    badge: "3D Space",
-    title: "MergeForge",
-    subtitle: "99 starter repos in interactive 3D orbit",
-    tone: "lime",
-    slot: "left-inner",
-  },
-  {
-    id: "3d-foodmenu",
-    badge: "WebGL",
-    title: "Hearth & Table",
-    subtitle: "Procedural 3D restaurant page turns",
-    tone: "violet",
-    slot: "right-inner",
-  },
-  {
-    id: "echolv-xai",
-    badge: "XAI",
-    title: "EchoLV-XAI",
-    subtitle: "Cardiac U-Net++ & Grad-CAM explainability",
-    tone: "amber",
-    slot: "left-lower",
-  },
-  {
-    id: "text-glyph",
-    badge: "Canvas",
-    title: "FloweryText",
-    subtitle: "Generative type & SVG poster exports",
-    tone: "sky",
-    slot: "right-lower",
-  },
-];
+const SPOTLIGHT_IDS = ["projecthub", "3d-foodmenu", "echolv-xai", "text-glyph"];
 
 function Home() {
-  const heroStageRef = useRef(null);
+  const heroVisualRef = useRef(null);
   const [searchParams, setSearchParams] = useSearchParams();
+  const [spotIndex, setSpotIndex] = useState(0);
+
+  const spotlightProjects = useMemo(
+    () => SPOTLIGHT_IDS.map((id) => PROJECTS.find((p) => p.id === id)).filter(Boolean),
+    []
+  );
+
+  const activeSpot = spotlightProjects[spotIndex] || spotlightProjects[0];
 
   const activeProjectId = searchParams.get("project");
   const inspectedProject = useMemo(
@@ -63,225 +38,176 @@ function Home() {
   };
 
   useEffect(() => {
-    const stageEl = heroStageRef.current;
-    if (!stageEl) return undefined;
+    const cardEl = heroVisualRef.current;
+    if (!cardEl) return undefined;
 
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (prefersReduced) {
-      stageEl.style.setProperty("--hero-p", "0");
+    const finePointer =
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(pointer: fine)").matches;
+
+    if (prefersReduced || !finePointer) {
+      cardEl.style.setProperty("--mx", "0");
+      cardEl.style.setProperty("--my", "0");
       return undefined;
     }
 
     let rafId = null;
-    let pointerRafId = null;
-    let targetMx = 0;
-    let targetMy = 0;
-    let currentMx = 0;
-    let currentMy = 0;
+    let targetX = 0;
+    let targetY = 0;
+    let curX = 0;
+    let curY = 0;
 
-    const syncScroll = () => {
+    const tick = () => {
       rafId = null;
-      const ratio = Math.min(1, Math.max(0, window.scrollY / 520));
-      stageEl.style.setProperty("--hero-p", ratio.toFixed(4));
-    };
-
-    const tickPointer = () => {
-      pointerRafId = null;
-      currentMx += (targetMx - currentMx) * 0.14;
-      currentMy += (targetMy - currentMy) * 0.14;
-      stageEl.style.setProperty("--mx", currentMx.toFixed(4));
-      stageEl.style.setProperty("--my", currentMy.toFixed(4));
-      if (Math.abs(targetMx - currentMx) > 0.002 || Math.abs(targetMy - currentMy) > 0.002) {
-        pointerRafId = window.requestAnimationFrame(tickPointer);
+      curX += (targetX - curX) * 0.14;
+      curY += (targetY - curY) * 0.14;
+      cardEl.style.setProperty("--mx", curX.toFixed(4));
+      cardEl.style.setProperty("--my", curY.toFixed(4));
+      if (Math.abs(targetX - curX) > 0.002 || Math.abs(targetY - curY) > 0.002) {
+        rafId = window.requestAnimationFrame(tick);
       }
     };
 
-    const onScroll = () => {
-      if (rafId === null) {
-        rafId = window.requestAnimationFrame(syncScroll);
-      }
-    };
-
-    const finePointer =
-      window.matchMedia && window.matchMedia("(pointer: fine)").matches;
-
-    const onPointerMove = (event) => {
-      if (!finePointer) return;
-      const rect = stageEl.getBoundingClientRect();
+    const onMove = (event) => {
+      const rect = cardEl.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      targetMx = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1));
-      targetMy = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1));
-      if (pointerRafId === null) {
-        pointerRafId = window.requestAnimationFrame(tickPointer);
-      }
+      targetX = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1));
+      targetY = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1));
+      if (rafId === null) rafId = window.requestAnimationFrame(tick);
     };
 
-    const onPointerLeave = () => {
-      targetMx = 0;
-      targetMy = 0;
-      if (pointerRafId === null) {
-        pointerRafId = window.requestAnimationFrame(tickPointer);
-      }
+    const onLeave = () => {
+      targetX = 0;
+      targetY = 0;
+      if (rafId === null) rafId = window.requestAnimationFrame(tick);
     };
 
-    syncScroll();
-    stageEl.style.setProperty("--mx", "0");
-    stageEl.style.setProperty("--my", "0");
-    window.addEventListener("scroll", onScroll, { passive: true });
-    stageEl.addEventListener("pointermove", onPointerMove, { passive: true });
-    stageEl.addEventListener("pointerleave", onPointerLeave, { passive: true });
+    cardEl.addEventListener("pointermove", onMove, { passive: true });
+    cardEl.addEventListener("pointerleave", onLeave, { passive: true });
     return () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
-      if (pointerRafId !== null) window.cancelAnimationFrame(pointerRafId);
-      window.removeEventListener("scroll", onScroll);
-      stageEl.removeEventListener("pointermove", onPointerMove);
-      stageEl.removeEventListener("pointerleave", onPointerLeave);
+      cardEl.removeEventListener("pointermove", onMove);
+      cardEl.removeEventListener("pointerleave", onLeave);
     };
   }, []);
 
-  const jumpToSection = (sectionId) => {
-    const target = document.getElementById(sectionId);
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+  const jumpToCanvas = () => {
+    const el = document.getElementById("creative-bench-heading");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (
     <main id="main-content">
-      <section className="fd-mindly-hero">
+      <section className="fd-editorial-hero">
         <div className="fd-container">
-          <div className="fd-wireframe-frame">
-            <span className="fd-crosshair fd-ch-tl" aria-hidden="true" />
-            <span className="fd-crosshair fd-ch-tr" aria-hidden="true" />
-            <span className="fd-crosshair fd-ch-bl" aria-hidden="true" />
-            <span className="fd-crosshair fd-ch-br" aria-hidden="true" />
+          <div className="fd-hero-split fd-hero-reveal">
+            <div className="fd-hero-copy-col">
+              <h1 className="fd-editorial-h1">
+                Clearer systems for an interactive web.
+              </h1>
 
-            <div className="fd-mindly-intro fd-hero-reveal">
-            <h1 className="fd-mindly-h1">
-              Clearer systems
-              <br />
-              for an <em>interactive</em> web.
-            </h1>
-            <p className="fd-mindly-lead">
-              Akash engineers fast React applications, interactive 3D browser spaces, and explainable ML models — 11 shipped builds and 43 open-source pull requests from Tamil Nadu.
-            </p>
-            <div className="fd-mindly-cta-row">
-              <Link to="/project" className="fd-pill-cta fd-pill-cta-dark">
-                Explore Projects
-              </Link>
-              <Link to="/resume" className="fd-pill-cta fd-pill-cta-light">
-                View Resume
-              </Link>
-            </div>
-          </div>
-
-          <div
-            ref={heroStageRef}
-            className="fd-orbital-stage"
-            style={{ "--hero-p": 0 }}
-          >
-            <div className="fd-hero-watermark" aria-hidden="true">
-              AKASH
-            </div>
-            <svg
-              className="fd-orbital-arcs"
-              viewBox="0 0 1120 460"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M120 70 C 170 250, 320 310, 440 280"
-                stroke="rgba(19, 15, 38, 0.12)"
-                strokeWidth="1"
-              />
-              <path
-                d="M1000 130 C 960 285, 810 340, 680 285"
-                stroke="rgba(19, 15, 38, 0.12)"
-                strokeWidth="1"
-              />
-            </svg>
-
-            <button
-              type="button"
-              className="fd-sat-note fd-sat-top-left"
-              onClick={() => jumpToSection("creative-bench-heading")}
-              aria-label="Jump to Interactive Kinetic Canvas"
-            >
-              <span className="fd-sat-icon" aria-hidden="true">
-                ✦
-              </span>
-              <span className="fd-sat-title">Turn ideas into software.</span>
-              <span className="fd-sat-copy">
-                Next.js, Three.js WebGL scenes, and PyTorch pipelines.
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className="fd-sat-note fd-sat-top-right"
-              onClick={() => jumpToSection("oss-heading")}
-              aria-label="Jump to Open-Source Fixes and AI Research"
-            >
-              <span className="fd-sat-avatars" aria-hidden="true">
-                <img src={akashHeroImg} width={790} height={1024} alt="" />
-                <span>43+</span>
-              </span>
-              <span className="fd-sat-title">Build open source, daily.</span>
-              <span className="fd-sat-copy">
-                Upstream fixes &amp; tooling across GitHub repositories.
-              </span>
-            </button>
-
-            <div className="fd-sat-meta fd-sat-meta-left">
-              <div className="fd-sat-line" aria-hidden="true" />
-              <p>
-                <strong>11 live projects</strong> documented across Web, 3D, and AI.
+              <p className="fd-editorial-lead">
+                Akash engineers fast React applications, interactive 3D browser spaces, and explainable ML models — 11 shipped builds and 43 open-source pull requests from Tamil Nadu, India.
               </p>
-            </div>
 
-            <div className="fd-sat-meta fd-sat-meta-right">
-              <div className="fd-sat-star" aria-hidden="true">✦</div>
-              <p>
-                Less clutter.
-                <br />
-                Sharper engineering.
-              </p>
-            </div>
-
-            <div className="fd-portrait-center">
-              <img
-                src={akashHeroImg}
-                width={790}
-                height={1024}
-                fetchPriority="high"
-                alt="Portrait of Akash in dark blazer"
-                className="fd-hero-portrait"
-              />
-            </div>
-
-            <div className="fd-glass-orbit">
-              {ORBIT_CARDS.map((card) => (
+              <div className="fd-editorial-cta-row">
+                <Link to="/project" className="fd-pill-cta fd-pill-cta-dark">
+                  Explore Projects
+                </Link>
+                <Link to="/resume" className="fd-pill-cta fd-pill-cta-light">
+                  View Resume
+                </Link>
                 <button
-                  key={card.id}
                   type="button"
-                  className={`fd-glass-card fd-glass-${card.slot}`}
-                  onClick={() => openProject(card.id)}
+                  className="fd-pill-cta fd-pill-cta-ghost"
+                  onClick={jumpToCanvas}
                 >
-                  <span className={`fd-glass-badge fd-tone-${card.tone}`} aria-hidden="true">
-                    {card.badge}
-                  </span>
-                  <span className="fd-glass-text">
-                    <strong translate="no">{card.title}</strong>
-                    <span>{card.subtitle}</span>
-                  </span>
+                  Live Kinetic Lab
                 </button>
-              ))}
+              </div>
+
+              <div className="fd-hero-ledger" aria-label="Engineering Overview">
+                <div className="fd-hero-ledger-cell">
+                  <strong translate="no">11 Builds</strong>
+                  <span>WebGL, Next.js &amp; ML</span>
+                </div>
+                <div className="fd-hero-ledger-cell">
+                  <strong translate="no">43+ PRs</strong>
+                  <span>Public upstream fixes</span>
+                </div>
+                <div className="fd-hero-ledger-cell">
+                  <strong translate="no">7.85 GPA</strong>
+                  <span>B.Tech AI &amp; Data Science</span>
+                </div>
+              </div>
             </div>
-          </div>
+
+            <div ref={heroVisualRef} className="fd-hero-visual-col" style={{ "--mx": 0, "--my": 0 }}>
+              <div className="fd-hero-portrait-card">
+                <div className="fd-portrait-frame">
+                  <img
+                    src={akashHeroImg}
+                    width={790}
+                    height={1024}
+                    fetchPriority="high"
+                    alt="Portrait of Akash in dark blazer"
+                    className="fd-portrait-clean-img"
+                  />
+                </div>
+
+                {activeSpot && (
+                  <div className="fd-spotlight-dock" aria-label="Featured Project Spotlight">
+                    <div className="fd-spotlight-tabs" role="tablist" aria-label="Switch spotlight build">
+                      {spotlightProjects.map((proj, idx) => (
+                        <button
+                          key={proj.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={idx === spotIndex}
+                          className={`fd-spotlight-tab ${idx === spotIndex ? "is-active" : ""}`}
+                          onClick={() => setSpotIndex(idx)}
+                          translate="no"
+                        >
+                          {proj.title}
+                        </button>
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      className="fd-spotlight-card"
+                      onClick={() => openProject(activeSpot.id)}
+                      aria-label={`Inspect ${activeSpot.title} case study`}
+                    >
+                      <span className="fd-spotlight-thumb">
+                        <img
+                          src={activeSpot.imgPath}
+                          width={1280}
+                          height={800}
+                          alt={`${activeSpot.title} thumbnail`}
+                        />
+                      </span>
+                      <span className="fd-spotlight-meta">
+                        <span className="fd-spotlight-cat">
+                          {activeSpot.category} · {activeSpot.year}
+                        </span>
+                        <strong translate="no">{activeSpot.title}</strong>
+                        <span className="fd-spotlight-sub">{activeSpot.subtitle}</span>
+                      </span>
+                      <span className="fd-spotlight-go" aria-hidden="true">
+                        Inspect →
+                      </span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       </section>
