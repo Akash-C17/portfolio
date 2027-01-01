@@ -1,9 +1,9 @@
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap");
 body {
   margin: 0;
-  font-family: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Public Sans", "Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #faf9fc;
-  color: #130f26;
-  overflow-x: hidden;
+  background-color: #0f0a07;
+  color: #f7efe8;
 }

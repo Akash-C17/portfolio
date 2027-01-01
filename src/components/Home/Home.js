@@ -2,13 +2,39 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Home2 from "./Home2";
 import ProjectDrawer from "../Projects/ProjectDrawer";
-import akashHeroImg from "../../Assets/akash-hero.jpg";
 import { PROJECTS } from "../../data/portfolioData";
+
+const DISCIPLINE_TILES = [
+  {
+    id: "full-stack",
+    code: "01",
+    title: "Full-Stack Web",
+    projectId: "namma-dakshin",
+  },
+  {
+    id: "webgl",
+    code: "02",
+    title: "3D WebGL UI",
+    projectId: "3d-foodmenu",
+  },
+  {
+    id: "canvas",
+    code: "03",
+    title: "Canvas Motion",
+    projectId: "text-glyph",
+  },
+  {
+    id: "xai",
+    code: "04",
+    title: "Explainable AI",
+    projectId: "echolv-xai",
+  },
+];
 
 const SPOTLIGHT_IDS = ["projecthub", "3d-foodmenu", "echolv-xai", "text-glyph"];
 
 function Home() {
-  const heroVisualRef = useRef(null);
+  const posterRef = useRef(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const [spotIndex, setSpotIndex] = useState(0);
 
@@ -38,8 +64,8 @@ function Home() {
   };
 
   useEffect(() => {
-    const cardEl = heroVisualRef.current;
-    if (!cardEl) return undefined;
+    const el = posterRef.current;
+    if (!el) return undefined;
 
     const prefersReduced =
       typeof window !== "undefined" &&
@@ -52,8 +78,8 @@ function Home() {
       window.matchMedia("(pointer: fine)").matches;
 
     if (prefersReduced || !finePointer) {
-      cardEl.style.setProperty("--mx", "0");
-      cardEl.style.setProperty("--my", "0");
+      el.style.setProperty("--mx", "0");
+      el.style.setProperty("--my", "0");
       return undefined;
     }
 
@@ -67,15 +93,15 @@ function Home() {
       rafId = null;
       curX += (targetX - curX) * 0.14;
       curY += (targetY - curY) * 0.14;
-      cardEl.style.setProperty("--mx", curX.toFixed(4));
-      cardEl.style.setProperty("--my", curY.toFixed(4));
+      el.style.setProperty("--mx", curX.toFixed(4));
+      el.style.setProperty("--my", curY.toFixed(4));
       if (Math.abs(targetX - curX) > 0.002 || Math.abs(targetY - curY) > 0.002) {
         rafId = window.requestAnimationFrame(tick);
       }
     };
 
     const onMove = (event) => {
-      const rect = cardEl.getBoundingClientRect();
+      const rect = el.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       targetX = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1));
       targetY = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1));
@@ -88,12 +114,12 @@ function Home() {
       if (rafId === null) rafId = window.requestAnimationFrame(tick);
     };
 
-    cardEl.addEventListener("pointermove", onMove, { passive: true });
-    cardEl.addEventListener("pointerleave", onLeave, { passive: true });
+    el.addEventListener("pointermove", onMove, { passive: true });
+    el.addEventListener("pointerleave", onLeave, { passive: true });
     return () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
-      cardEl.removeEventListener("pointermove", onMove);
-      cardEl.removeEventListener("pointerleave", onLeave);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerleave", onLeave);
     };
   }, []);
 
@@ -104,65 +130,86 @@ function Home() {
 
   return (
     <main id="main-content">
-      <section className="fd-editorial-hero">
+      <section className="fd-bronze-hero">
         <div className="fd-container">
-          <div className="fd-hero-split fd-hero-reveal">
-            <div className="fd-hero-copy-col">
-              <h1 className="fd-editorial-h1">
-                Clearer systems for an interactive web.
-              </h1>
-
-              <p className="fd-editorial-lead">
-                Akash engineers fast React applications, interactive 3D browser spaces, and explainable ML models — 11 shipped builds and 43 open-source pull requests from Tamil Nadu, India.
-              </p>
-
-              <div className="fd-editorial-cta-row">
-                <Link to="/project" className="fd-pill-cta fd-pill-cta-dark">
-                  Explore Projects
-                </Link>
-                <Link to="/resume" className="fd-pill-cta fd-pill-cta-light">
-                  View Resume
-                </Link>
-                <button
-                  type="button"
-                  className="fd-pill-cta fd-pill-cta-ghost"
-                  onClick={jumpToCanvas}
-                >
-                  Live Kinetic Lab
-                </button>
-              </div>
-
-              <div className="fd-hero-ledger" aria-label="Engineering Overview">
-                <div className="fd-hero-ledger-cell">
-                  <strong translate="no">11 Builds</strong>
-                  <span>WebGL, Next.js &amp; ML</span>
-                </div>
-                <div className="fd-hero-ledger-cell">
-                  <strong translate="no">43+ PRs</strong>
-                  <span>Public upstream fixes</span>
-                </div>
-                <div className="fd-hero-ledger-cell">
-                  <strong translate="no">7.85 GPA</strong>
-                  <span>B.Tech AI &amp; Data Science</span>
-                </div>
-              </div>
+          <div
+            ref={posterRef}
+            className="fd-glass-poster fd-hero-reveal"
+            style={{ "--mx": 0, "--my": 0 }}
+          >
+            <div className="fd-poster-halo" aria-hidden="true" />
+            <div className="fd-poster-rings" aria-hidden="true">
+              <span className="fd-poster-ring fd-poster-ring-outer" />
+              <span className="fd-poster-ring fd-poster-ring-inner" />
             </div>
 
-            <div ref={heroVisualRef} className="fd-hero-visual-col" style={{ "--mx": 0, "--my": 0 }}>
-              <div className="fd-hero-portrait-card">
-                <div className="fd-portrait-frame">
-                  <img
-                    src={akashHeroImg}
-                    width={790}
-                    height={1024}
-                    fetchPriority="high"
-                    alt="Portrait of Akash in dark blazer"
-                    className="fd-portrait-clean-img"
-                  />
+            <div className="fd-poster-frosted-right" aria-hidden="true" />
+
+            <div className="fd-poster-columns">
+              <div className="fd-poster-left">
+                <div className="fd-poster-copy-wrap">
+                  <h1 className="fd-poster-h1">
+                    Hi, I&apos;m <span translate="no">Akash</span>.
+                  </h1>
+
+                  <p className="fd-poster-lead">
+                    Engineering fast React applications, interactive 3D WebGL spaces, and explainable cardiac ML models — 11 shipped builds and 43 open-source pull requests from Tamil Nadu, India.
+                  </p>
+
+                  <div className="fd-editorial-cta-row">
+                    <Link to="/project" className="fd-pill-cta fd-pill-cta-dark">
+                      Explore Projects
+                    </Link>
+                    <Link to="/resume" className="fd-pill-cta fd-pill-cta-light">
+                      View Resume
+                    </Link>
+                    <button
+                      type="button"
+                      className="fd-pill-cta fd-pill-cta-ghost"
+                      onClick={jumpToCanvas}
+                    >
+                      Kinetic Lab
+                    </button>
+                  </div>
+                </div>
+
+                <div className="fd-poster-stats" aria-label="Verified Statistics">
+                  <div className="fd-poster-stat">
+                    <strong translate="no">11+</strong>
+                    <span>Shipped Builds</span>
+                  </div>
+                  <div className="fd-poster-stat">
+                    <strong translate="no">43+</strong>
+                    <span>Public PRs</span>
+                  </div>
+                  <div className="fd-poster-stat">
+                    <strong translate="no">7.85</strong>
+                    <span>B.Tech AI &amp; DS GPA</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="fd-poster-right">
+                <div className="fd-poster-glass-section">
+                  <div className="fd-glass-kicker">What I Build</div>
+                  <div className="fd-what-grid">
+                    {DISCIPLINE_TILES.map((tile) => (
+                      <button
+                        key={tile.id}
+                        type="button"
+                        className="fd-what-tile"
+                        onClick={() => openProject(tile.projectId)}
+                        aria-label={`Inspect ${tile.title} build`}
+                      >
+                        <span className="fd-what-code">{tile.code}</span>
+                        <strong className="fd-what-title">{tile.title}</strong>
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 {activeSpot && (
-                  <div className="fd-spotlight-dock" aria-label="Featured Project Spotlight">
+                  <div className="fd-poster-glass-section fd-spotlight-glass-box">
                     <div className="fd-spotlight-tabs" role="tablist" aria-label="Switch spotlight build">
                       {spotlightProjects.map((proj, idx) => (
                         <button
@@ -206,6 +253,17 @@ function Home() {
                     </button>
                   </div>
                 )}
+
+                <div className="fd-poster-id-bar">
+                  <div className="fd-poster-id-cell">
+                    <span>Developer · Tamil Nadu</span>
+                    <strong translate="no">Akash</strong>
+                  </div>
+                  <div className="fd-poster-id-cell">
+                    <span>Direct Contact</span>
+                    <a href="mailto:cakashpvt@gmail.com">cakashpvt@gmail.com</a>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
