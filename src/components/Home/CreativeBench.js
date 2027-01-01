@@ -193,7 +193,7 @@ function CreativeBench() {
           p.y = p.ty;
         }
 
-        ctx.fillStyle = p.gold ? "#e4bf62" : "#ece9f6";
+        ctx.fillStyle = p.gold ? "#e5c267" : "#f6f4fb";
         ctx.fillRect(p.x - 1.2, p.y - 1.2, 2.5, 2.5);
       }
     };
@@ -233,7 +233,7 @@ function CreativeBench() {
         const b = projected[bIdx];
         const avgZ = (a.z + b.z) * 0.5;
         ctx.strokeStyle =
-          avgZ > 0 ? "rgba(228, 191, 98, 0.9)" : "rgba(236, 233, 246, 0.34)";
+          avgZ > 0 ? "rgba(229, 194, 103, 0.9)" : "rgba(218, 213, 236, 0.34)";
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
@@ -242,7 +242,7 @@ function CreativeBench() {
 
       for (let i = 0; i < projected.length; i += 1) {
         const pt = projected[i];
-        ctx.fillStyle = pt.z > 0 ? "#e4bf62" : "#b8b1cf";
+        ctx.fillStyle = pt.z > 0 ? "#e5c267" : "#b9b2d3";
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, pt.z > 0 ? 4.2 : 2.8, 0, Math.PI * 2);
         ctx.fill();
@@ -275,7 +275,7 @@ function CreativeBench() {
           const y = by + wave - influence * 14;
           const radius = 1.8 + influence * 3.2;
 
-          ctx.fillStyle = influence > 0.25 || st.pulseEnergy > 0.35 ? "#e4bf62" : "rgba(236, 233, 246, 0.56)";
+          ctx.fillStyle = influence > 0.25 || st.pulseEnergy > 0.35 ? "#e5c267" : "rgba(218, 213, 236, 0.58)";
           ctx.beginPath();
           ctx.arc(bx, y, radius, 0, Math.PI * 2);
           ctx.fill();
