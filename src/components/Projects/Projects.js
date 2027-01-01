@@ -195,10 +195,6 @@ function Projects() {
             <RadialArchShowcase projects={filtered} onInspect={openProject} />
           ) : activeView === "deck" ? (
             <div className="fd-wireframe-deck-box">
-              <span className="fd-crosshair fd-ch-tl" aria-hidden="true" />
-              <span className="fd-crosshair fd-ch-tr" aria-hidden="true" />
-              <span className="fd-crosshair fd-ch-bl" aria-hidden="true" />
-              <span className="fd-crosshair fd-ch-br" aria-hidden="true" />
               <div className="fd-deck-watermark" aria-hidden="true">
                 AKASH // 2026
               </div>

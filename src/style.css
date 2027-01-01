@@ -2215,46 +2215,13 @@
   color: var(--fd-slate);
 }
 
-/* Wireframe Box & Crosshairs (Hero + Deck) */
+/* Wireframe Deck Frame */
 .fd-wireframe-frame {
   position: relative;
   border-left: 1px solid var(--fd-line);
   border-right: 1px solid var(--fd-line);
   padding: clamp(20px, 3vw, 36px) clamp(16px, 3vw, 36px) 0;
 }
-
-.fd-crosshair {
-  position: absolute;
-  width: 11px;
-  height: 11px;
-  pointer-events: none;
-}
-
-.fd-crosshair::before,
-.fd-crosshair::after {
-  content: "";
-  position: absolute;
-  background-color: var(--fd-line-strong);
-}
-
-.fd-crosshair::before {
-  left: 5px;
-  top: 0;
-  width: 1px;
-  height: 11px;
-}
-
-.fd-crosshair::after {
-  left: 0;
-  top: 5px;
-  width: 11px;
-  height: 1px;
-}
-
-.fd-ch-tl { top: -6px; left: -6px; }
-.fd-ch-tr { top: -6px; right: -6px; }
-.fd-ch-bl { bottom: -6px; left: -6px; }
-.fd-ch-br { bottom: -6px; right: -6px; }
 
 .fd-hero-watermark {
   position: absolute;
@@ -3118,10 +3085,6 @@
     border-left: 0;
     border-right: 0;
     padding: 8px 0 0;
-  }
-
-  .fd-crosshair {
-    display: none;
   }
 
   .fd-wheel-orbit {
