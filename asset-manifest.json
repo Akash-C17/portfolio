@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/portfolio/static/css/main.a1eb90f5.css",
-    "main.js": "/portfolio/static/js/main.d4b494a1.js",
+    "main.css": "/portfolio/static/css/main.a2f2d225.css",
+    "main.js": "/portfolio/static/js/main.2cc5adbe.js",
     "static/js/453.db9d5992.chunk.js": "/portfolio/static/js/453.db9d5992.chunk.js",
     "static/media/sample-ecom.png": "/portfolio/static/media/sample-ecom.635e84cff8d20f4e8247.png",
     "static/media/namma-dakshin.png": "/portfolio/static/media/namma-dakshin.cab9a94b97e258851182.png",
@@ -17,12 +17,12 @@
     "static/media/Akash_Resume.pdf": "/portfolio/static/media/Akash_Resume.c914573b93fdae8ee0ff.pdf",
     "static/media/text-glyph.png": "/portfolio/static/media/text-glyph.d7fe24fb9cc5f935c04e.png",
     "index.html": "/portfolio/index.html",
-    "main.a1eb90f5.css.map": "/portfolio/static/css/main.a1eb90f5.css.map",
-    "main.d4b494a1.js.map": "/portfolio/static/js/main.d4b494a1.js.map",
+    "main.a2f2d225.css.map": "/portfolio/static/css/main.a2f2d225.css.map",
+    "main.2cc5adbe.js.map": "/portfolio/static/js/main.2cc5adbe.js.map",
     "453.db9d5992.chunk.js.map": "/portfolio/static/js/453.db9d5992.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.a1eb90f5.css",
-    "static/js/main.d4b494a1.js"
+    "static/css/main.a2f2d225.css",
+    "static/js/main.2cc5adbe.js"
   ]
 }
