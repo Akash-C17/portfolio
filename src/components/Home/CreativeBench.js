@@ -197,7 +197,7 @@ function CreativeBench() {
           p.y = p.ty;
         }
 
-        ctx.fillStyle = p.gold ? "#f0cf7b" : "#f6f4fb";
+        ctx.fillStyle = p.gold ? "#f2e0b2" : "#f4f7fc";
         ctx.fillRect(p.x - 1.2, p.y - 1.2, 2.5, 2.5);
       }
     };
@@ -239,7 +239,7 @@ function CreativeBench() {
         const b = projected[bIdx];
         const avgZ = (a.z + b.z) * 0.5;
         ctx.strokeStyle =
-          avgZ > 0 ? "rgba(240, 207, 123, 0.92)" : "rgba(184, 163, 255, 0.36)";
+          avgZ > 0 ? "rgba(242, 224, 178, 0.92)" : "rgba(126, 168, 248, 0.36)";
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
@@ -248,7 +248,7 @@ function CreativeBench() {
 
       for (let i = 0; i < projected.length; i += 1) {
         const pt = projected[i];
-        ctx.fillStyle = pt.z > 0 ? "#f0cf7b" : "#b3a9d4";
+        ctx.fillStyle = pt.z > 0 ? "#f2e0b2" : "#9eb0cf";
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, pt.z > 0 ? 4.2 : 2.8, 0, Math.PI * 2);
         ctx.fill();
@@ -284,8 +284,8 @@ function CreativeBench() {
 
           ctx.fillStyle =
             influence > 0.25 || st.pulseEnergy > 0.35
-              ? "#f0cf7b"
-              : "rgba(215, 208, 236, 0.54)";
+              ? "#f2e0b2"
+              : "rgba(203, 214, 234, 0.54)";
           ctx.beginPath();
           ctx.arc(bx, y, radius, 0, Math.PI * 2);
           ctx.fill();
@@ -303,7 +303,7 @@ function CreativeBench() {
 
       if (st.pulseEnergy > 0.04) {
         ctx.save();
-        ctx.strokeStyle = `rgba(240, 207, 123, ${Math.min(0.72, st.pulseEnergy * 0.3).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(242, 224, 178, ${Math.min(0.72, st.pulseEnergy * 0.3).toFixed(3)})`;
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.arc(st.pulseX, st.pulseY, st.pulseRadius, 0, Math.PI * 2);
