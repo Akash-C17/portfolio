@@ -6,7 +6,7 @@ const MODES = [
   { id: "grid", label: "Harmonic Grid" },
 ];
 
-const WORD_PRESETS = ["AKASH", "WEBGL", "PYTORCH", "SHADERS"];
+const WORD_PRESETS = ["AKASH", "WEBGL", "PYTORCH"];
 
 const POLY_VERTICES = [
   [0, 1.35, 0],
@@ -59,7 +59,6 @@ function CreativeBench() {
   const [word, setWord] = useState("AKASH");
   const [polarity, setPolarity] = useState("repel");
   const [paused, setPaused] = useState(false);
-  const [elementCount, setElementCount] = useState(0);
 
   const sampleTextParticles = (text, width, height) => {
     const clean = (text || "ROYAL").trim().slice(0, 12).toUpperCase() || "ROYAL";
@@ -104,11 +103,6 @@ function CreativeBench() {
 
   useEffect(() => {
     stateRef.current.mode = mode;
-    if (mode === "poly") {
-      setElementCount(POLY_VERTICES.length);
-    } else if (mode === "grid") {
-      setElementCount(140);
-    }
     if (redrawRef.current) redrawRef.current();
   }, [mode]);
 
@@ -119,7 +113,6 @@ function CreativeBench() {
       const rect = canvas.getBoundingClientRect();
       const pts = sampleTextParticles(word, rect.width, rect.height);
       stateRef.current.particles = pts;
-      setElementCount(pts.length);
     }
     if (redrawRef.current) redrawRef.current();
   }, [word, mode]);
@@ -160,7 +153,6 @@ function CreativeBench() {
       if (stateRef.current.mode === "bloom") {
         const pts = sampleTextParticles(stateRef.current.word, width, height);
         stateRef.current.particles = pts;
-        setElementCount(pts.length);
       }
     };
 
@@ -205,7 +197,7 @@ function CreativeBench() {
           p.y = p.ty;
         }
 
-        ctx.fillStyle = p.gold ? "#d47f53" : "#f7efe8";
+        ctx.fillStyle = p.gold ? "#f0cf7b" : "#f6f4fb";
         ctx.fillRect(p.x - 1.2, p.y - 1.2, 2.5, 2.5);
       }
     };
@@ -247,7 +239,7 @@ function CreativeBench() {
         const b = projected[bIdx];
         const avgZ = (a.z + b.z) * 0.5;
         ctx.strokeStyle =
-          avgZ > 0 ? "rgba(242, 204, 179, 0.9)" : "rgba(212, 192, 178, 0.34)";
+          avgZ > 0 ? "rgba(240, 207, 123, 0.92)" : "rgba(184, 163, 255, 0.36)";
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
@@ -256,7 +248,7 @@ function CreativeBench() {
 
       for (let i = 0; i < projected.length; i += 1) {
         const pt = projected[i];
-        ctx.fillStyle = pt.z > 0 ? "#d47f53" : "#b59a87";
+        ctx.fillStyle = pt.z > 0 ? "#f0cf7b" : "#b3a9d4";
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, pt.z > 0 ? 4.2 : 2.8, 0, Math.PI * 2);
         ctx.fill();
@@ -292,8 +284,8 @@ function CreativeBench() {
 
           ctx.fillStyle =
             influence > 0.25 || st.pulseEnergy > 0.35
-              ? "#f2ccb3"
-              : "rgba(212, 192, 178, 0.56)";
+              ? "#f0cf7b"
+              : "rgba(215, 208, 236, 0.54)";
           ctx.beginPath();
           ctx.arc(bx, y, radius, 0, Math.PI * 2);
           ctx.fill();
@@ -311,7 +303,7 @@ function CreativeBench() {
 
       if (st.pulseEnergy > 0.04) {
         ctx.save();
-        ctx.strokeStyle = `rgba(212, 127, 83, ${Math.min(0.7, st.pulseEnergy * 0.3).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(240, 207, 123, ${Math.min(0.72, st.pulseEnergy * 0.3).toFixed(3)})`;
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.arc(st.pulseX, st.pulseY, st.pulseRadius, 0, Math.PI * 2);
@@ -515,9 +507,6 @@ function CreativeBench() {
             </div>
 
             <div className="fd-actions">
-              <span className="fd-bench-telemetry" aria-live="polite">
-                {elementCount} Nodes Active
-              </span>
               {mode !== "poly" && (
                 <button
                   type="button"
@@ -527,7 +516,7 @@ function CreativeBench() {
                     setPolarity((prev) => (prev === "repel" ? "attract" : "repel"))
                   }
                 >
-                  Field: {polarity === "repel" ? "Repel" : "Attract"}
+                  {polarity === "repel" ? "Repel" : "Attract"}
                 </button>
               )}
               <button
@@ -535,7 +524,7 @@ function CreativeBench() {
                 className="fd-btn fd-btn-secondary fd-btn-sm"
                 onClick={() => triggerPulse()}
               >
-                Send Pulse
+                Pulse
               </button>
               <button
                 type="button"
@@ -543,7 +532,7 @@ function CreativeBench() {
                 className="fd-btn fd-btn-primary fd-btn-sm"
                 onClick={() => setPaused((prev) => !prev)}
               >
-                {paused ? "Resume Motion" : "Pause Motion"}
+                {paused ? "Resume" : "Pause"}
               </button>
             </div>
           </div>

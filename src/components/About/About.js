@@ -1,51 +1,20 @@
-import React, { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import React from "react";
 import AboutCard from "./AboutCard";
-import Github from "./Github";
 import CopyEmailButton from "../CopyEmailButton";
 import { useScrollReveal } from "../../hooks/useScrollReveal";
 import { OPEN_SOURCE_HIGHLIGHTS } from "../../data/portfolioData";
 
-const PR_TRACKS = ["All", "CLI & APIs", "UI & Diagnostics"];
-
-const isCliTrack = (repo) =>
-  repo.includes("SELLABLE") ||
-  repo.includes("mcp-hitl-guard") ||
-  repo.includes("browser-sense") ||
-  repo.includes("egypt-id-js");
-
 function About() {
-  const [prFilter, setPrFilter] = useState("All");
-  useScrollReveal(`about|${prFilter}`);
-
-  const filteredPRs = useMemo(() => {
-    if (prFilter === "All") return OPEN_SOURCE_HIGHLIGHTS;
-    if (prFilter === "CLI & APIs") {
-      return OPEN_SOURCE_HIGHLIGHTS.filter((item) => isCliTrack(item.repo));
-    }
-    return OPEN_SOURCE_HIGHLIGHTS.filter((item) => !isCliTrack(item.repo));
-  }, [prFilter]);
+  useScrollReveal("about");
 
   return (
     <main id="main-content">
       <section className="fd-page-head">
         <div className="fd-container">
-          <div className="fd-section-head" style={{ marginBottom: 0 }}>
-            <div>
-              <h1 className="fd-h1">Engineering Background &amp; Coursework</h1>
-              <p className="fd-lead" style={{ marginBottom: 0 }}>
-                Combining frontend architecture, 3D graphics in the browser, and applied data science coursework at Takshashila University in Tamil Nadu.
-              </p>
-            </div>
-            <div className="fd-hero-kicker-bar" style={{ marginBottom: 0 }}>
-              <Link to="/project" className="fd-pill">
-                11 Projects
-              </Link>
-              <Link to="/resume" className="fd-pill is-active">
-                View Resume
-              </Link>
-            </div>
-          </div>
+          <h1 className="fd-h1">Background &amp; Experience</h1>
+          <p className="fd-lead" style={{ marginBottom: 0 }}>
+            B.Tech in Artificial Intelligence and Data Science at Takshashila University, Tamil Nadu — focused on React, WebGL, and explainable ML.
+          </p>
         </div>
       </section>
 
@@ -56,7 +25,7 @@ function About() {
               <div className="fd-bento-kicker">Education · 2023–2027</div>
               <h2 className="fd-h3">Takshashila University</h2>
               <p className="fd-bento-sub">
-                B.Tech Artificial Intelligence and Data Science · Tamil Nadu, India
+                B.Tech Artificial Intelligence and Data Science · Tamil Nadu
               </p>
               <div className="fd-bento-stat-row">
                 <div>
@@ -69,17 +38,17 @@ function About() {
                 </div>
               </div>
               <p className="fd-bento-foot">
-                President of the AI and Data Science Department Association, Organizer of Auristra 2026 Technical Symposium, and Lead Coordinator for Smart India Hackathon internal rounds.
+                President of the AI &amp; DS Department Association, Organizer of Auristra 2026 Symposium, and SIH internal Lead Coordinator.
               </p>
             </div>
 
             <div className="fd-bento-card fd-bento-span-6">
-              <h2 className="fd-h3">Focus Areas &amp; Hackathons</h2>
+              <h2 className="fd-h3">Focus &amp; Hackathons</h2>
               <ul className="fd-info-list">
-                <li>Full-stack React &amp; Next.js applications deployed via CI/CD</li>
-                <li>Interactive Three.js &amp; HTML5 Canvas 3D browser interfaces</li>
+                <li>Full-stack React &amp; Next.js applications shipped via CI/CD</li>
+                <li>Interactive Three.js &amp; HTML5 Canvas 3D interfaces</li>
                 <li>Applied PyTorch segmentation, Grad-CAM, and SHAP explainability</li>
-                <li>Competitor across SIH 2025, DATAthon SRM, XEclave (Xebia), SMVEC 24-Hour, Pravesha 2025</li>
+                <li>SIH 2025, DATAthon SRM, XEclave (Xebia), SMVEC, Pravesha 2025</li>
               </ul>
             </div>
 
@@ -89,7 +58,7 @@ function About() {
               <div>
                 <h2 className="fd-h3">Direct Contact</h2>
                 <p className="fd-copy">
-                  Reach out at cakashpvt@gmail.com for software engineering internships, freelance builds, or ML research collaboration.
+                  Reach out at cakashpvt@gmail.com for software engineering roles or technical collaboration.
                 </p>
               </div>
               <div className="fd-actions">
@@ -116,33 +85,15 @@ function About() {
 
       <section className="fd-band-navy" aria-labelledby="about-oss-heading" data-reveal="">
         <div className="fd-container">
-          <div className="fd-pr-header">
-            <div>
-              <h2 id="about-oss-heading" className="fd-h2">
-                Recent Upstream Pull Requests
-              </h2>
-              <p className="fd-lead" style={{ marginBottom: 0 }}>
-                43 public pull requests across documentation, React UI fixes, and developer tooling.
-              </p>
-            </div>
+          <h2 id="about-oss-heading" className="fd-h2">
+            Recent Upstream Pull Requests
+          </h2>
+          <p className="fd-lead">
+            43 public pull requests covering React UI fixes, CLI flags, and diagnostics across open source.
+          </p>
 
-            <div className="fd-pr-filters" role="group" aria-label="Filter pull requests">
-              {PR_TRACKS.map((track) => (
-                <button
-                  key={track}
-                  type="button"
-                  aria-pressed={prFilter === track}
-                  className={`fd-pr-filter-btn ${prFilter === track ? "is-active" : ""}`}
-                  onClick={() => setPrFilter(track)}
-                >
-                  {track}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="fd-pr-ledger" style={{ marginTop: 20 }}>
-            {filteredPRs.map((item) => (
+          <div className="fd-pr-ledger">
+            {OPEN_SOURCE_HIGHLIGHTS.map((item) => (
               <a
                 key={item.repo}
                 href={`https://github.com/${item.repo}`}
@@ -163,8 +114,6 @@ function About() {
           </div>
         </div>
       </section>
-
-      <Github />
     </main>
   );
 }

@@ -10,7 +10,6 @@ import { CATEGORIES, PROJECTS } from "../../data/portfolioData";
 const VIEWS = [
   { id: "stack", label: "3D Stack" },
   { id: "arch", label: "Orbital Arch" },
-  { id: "deck", label: "Fanned Deck" },
   { id: "grid", label: "Filter Grid" },
 ];
 
@@ -92,9 +91,9 @@ function Projects() {
         <div className="fd-container">
           <div className="fd-section-head" style={{ marginBottom: 0 }}>
             <div>
-              <h1 className="fd-h1">Projects &amp; Archive</h1>
+              <h1 className="fd-h1">Projects</h1>
               <p className="fd-lead" style={{ marginBottom: 0 }}>
-                Explore 11 shipped web apps, 3D WebGL experiments, and applied ML tools through an orbital carousel, wireframe card deck, or searchable matrix.
+                11 shipped web apps, interactive WebGL spaces, and applied ML tools.
               </p>
             </div>
             <div className="fd-pill-row" role="tablist" aria-label="Archive View Modes">
@@ -134,24 +133,8 @@ function Projects() {
 
             <div className="fd-toolbar-right">
               <span className="fd-count-badge" aria-live="polite">
-                Showing {filtered.length} of {PROJECTS.length} Builds
+                {filtered.length} / {PROJECTS.length} Builds
               </span>
-              {filtered.length > 0 && (
-                <button
-                  type="button"
-                  className="fd-pill"
-                  onClick={() => {
-                    const pool =
-                      filtered.length > 1 && inspectedProject
-                        ? filtered.filter((p) => p.id !== inspectedProject.id)
-                        : filtered;
-                    const pick = pool[Math.floor(Math.random() * pool.length)] || filtered[0];
-                    openProject(pick.id);
-                  }}
-                >
-                  Surprise Build
-                </button>
-              )}
               <label htmlFor="archive-project-search" className="fd-sr-only">
                 Search projects by title, stack, or architecture
               </label>
@@ -193,35 +176,6 @@ function Projects() {
             />
           ) : activeView === "arch" ? (
             <RadialArchShowcase projects={filtered} onInspect={openProject} />
-          ) : activeView === "deck" ? (
-            <div className="fd-wireframe-deck-box">
-              <div className="fd-deck-watermark" aria-hidden="true">
-                AKASH // 2026
-              </div>
-              <div className="fd-fanned-deck">
-                {filtered.map((project, idx) => (
-                  <button
-                    key={project.id}
-                    type="button"
-                    className="fd-fan-card"
-                    style={{ "--fan-tilt": `${(idx % 2 === 0 ? -1 : 1) * (1.8 + (idx % 3) * 1.1)}deg` }}
-                    onClick={() => openProject(project.id)}
-                  >
-                    <img
-                      src={project.imgPath}
-                      width={1280}
-                      height={800}
-                      alt={`${project.title} preview`}
-                      loading="lazy"
-                    />
-                    <span className="fd-fan-meta">
-                      <strong translate="no">{project.title}</strong>
-                      <span>{project.category}</span>
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
           ) : (
             <div className="fd-archive-grid">
               {filtered.map((project) => (
